@@ -1,0 +1,113 @@
+# Vibe-code-o-phone: Specification
+
+A simple, funny, interactive webpage: a Nokia 3310-style phone on which you "vibe code" an app with a pretend AI.
+
+Items marked **(proposed)** were suggested by Claude and are not yet confirmed. Change any of them.
+
+## 1. Scope
+
+- Mini vibe-coding game.
+- Nokia 3310 as the prototype. The drawing is original, with no Nokia logo and no Nokia signature tune.
+- Key beeps, ringtone and vibration.
+- Hidden Snake game (easter egg).
+- English first. Other languages later.
+- Jokes are about AI and vibe coding.
+- No sign-ups, no paid services, no deadline.
+- Not in scope for now: real AI, keyboard controls, other languages.
+
+## 2. Screens and layout
+
+Computer and phone have separate views, so each looks natural.
+
+| View | Priority | Layout |
+|---|---|---|
+| Computer | Main target | Whole phone visible without scrolling, centered on a desk-like background with a short title and hint beside it **(proposed)** |
+| Phone | Should work well | The handset fills the screen, no sideways scrolling, keys easy to tap **(proposed details)** |
+
+## 3. Controls
+
+- Mouse clicks on the computer, taps on a phone.
+- No keyboard listeners.
+
+| Key | Action **(proposed)** |
+|---|---|
+| Navi (middle) | Start, confirm, answer a call |
+| C | Back, reject a call, exit Snake |
+| Up / down | Scroll long messages |
+| 1 | Do it |
+| 2 | Make it pretty |
+| 3 | One more thing |
+| 4 | Not that |
+| 5 | Fix it |
+| 6 | Revert |
+| 7 | Explain yourself |
+| 8 | Vibe harder |
+| 9 | Ship to prod |
+| 0 | Show status |
+| * | Help |
+| # | Mute / unmute |
+
+## 4. Game rules (proposed)
+
+| Meter | Starts at | Meaning |
+|---|---|---|
+| Progress | 0% | How finished the app is |
+| Bugs | 0 | How broken it is |
+| Usage limit | 100% | How much AI you have left |
+
+- Every request costs some usage limit. The AI "thinks", then replies with a joke.
+- Requests can add progress, add bugs or remove bugs.
+- **Win:** press "Ship to prod" at 100% progress with 3 bugs or fewer.
+- **Lose:** the limit reaches 0%, or bugs reach 10.
+- Shipping too early is rejected with a joke and costs some limit.
+- A round lasts about 3 to 5 minutes.
+- After a win or loss, the player can restart and everything resets.
+- A short intro screen explains the goal, so no outside help is needed.
+
+## 5. Sound and vibration
+
+- Key beeps in the style of the 3310.
+- An original ringtone. It plays on an incoming "call" (for example, from your client) and stops on answer or reject **(proposed trigger)**.
+- The drawn phone shakes, including the screen content.
+- Devices that support web vibration also vibrate. iPhones do not.
+- Sound and vibration start only after the first click or tap, as browsers require.
+
+## 6. Easter egg: Snake
+
+- Secret code: **7-2-2-7** ("SaaS" on the keypad).
+- The code works on the start screen only, so it does not trigger game actions **(proposed)**.
+- Steer with 2 (up), 4 (left), 6 (right), 8 (down) **(proposed)**.
+- Food grows the snake. Hitting a wall or yourself ends the game.
+- C returns to the main game **(proposed)**.
+
+## 7. Delivery
+
+- Shared as a link **(assumed: recommended option, not explicitly confirmed)**.
+- Joke and interface text is kept apart from the game logic, so languages can be added.
+
+## 8. Definition of done
+
+Every Required check passes. The same list is in the "Vibe-code-o-phone test checklist" sheet, where results are recorded.
+
+| # | Check and expected result | Priority |
+|---|---|---|
+| 1 | Computer: the page has its own desktop layout and the whole phone is visible without scrolling | Required |
+| 2 | Phone: a separate layout fills the screen, no sideways scrolling, keys easy to tap | Required |
+| 3 | Every key visibly presses down and responds | Required |
+| 4 | The computer keyboard does nothing | Required |
+| 5 | A new game explains what to do without outside help | Required |
+| 6 | The pretend AI replies with English jokes about AI and vibe coding | Required |
+| 7 | Bugs pile up and the usage limit goes down | Required |
+| 8 | A round can be won by shipping to production | Required |
+| 9 | A round can be lost by running out of limit or breaking everything | Required |
+| 10 | After a win or loss, restarting resets everything | Required |
+| 11 | A full round takes about 3 to 5 minutes | Required |
+| 12 | Keys make 3310-style beeps | Required |
+| 13 | The ringtone plays when the phone rings and stops on answer or reject | Required |
+| 14 | # mutes and unmutes beeps and ringtone | Required |
+| 15 | The drawn phone shakes, screen content included | Required |
+| 16 | An Android device also vibrates (N/A without one) | Nice to have |
+| 17 | 7-2-2-7 opens Snake | Required |
+| 18 | Snake steers with 2, 4, 6, 8; food grows it; collisions end it | Required |
+| 19 | C returns from Snake to the main game | Required |
+| 20 | A friend plays one round without help and understands it | Required |
