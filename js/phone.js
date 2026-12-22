@@ -4,19 +4,25 @@ window.VCP = window.VCP || {};
 
 VCP.createPhone = ({ navrow, keypad, onPress }) => {
   const MIN_DOWN_MS = 110; // a quick tap still shows the key going down
-  const { keys } = VCP.text;
-
   const pad = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
 
-  // Longer commands go on two lines, split at the space nearest the middle.
-  const twoLines = (str) => {
-    const capitals = str.replace(/[^A-Z]/g, '').length; // capitals are wider
-    if (str.length + capitals / 3 <= 9) return str;
-    const spaces = [...str].flatMap((ch, i) => (ch === ' ' ? [i] : []));
-    if (!spaces.length) return str;
-    const mid = (str.length - 1) / 2;
-    const at = spaces.reduce((a, b) => (Math.abs(b - mid) <= Math.abs(a - mid) ? b : a));
-    return str.slice(0, at) + '<br>' + str.slice(at + 1);
+  // Fits a command on a key: one line if it is short, else two lines split where they are
+  // most even. If that is still too wide, the letters get smaller. Widths are in ems.
+  const ONE_LINE = 4.5;
+  const ROOM = 5;
+  const pen = document.createElement('canvas').getContext('2d');
+  const fitLabel = (el, str) => {
+    pen.font = `600 100px ${getComputedStyle(el).fontFamily}`;
+    const wide = (part) => pen.measureText(part).width / 100;
+    let lines = [str];
+    if (wide(str) > ONE_LINE && str.includes(' ')) {
+      const words = str.split(' ');
+      const splits = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
+      const widest = (pair) => Math.max(...pair.map(wide));
+      lines = splits.reduce((a, b) => (widest(b) < widest(a) ? b : a));
+    }
+    el.replaceChildren(...lines.flatMap((line, i) => (i ? [document.createElement('br'), line] : [line])));
+    el.style.setProperty('--fit', Math.min(1, ROOM / Math.max(...lines.map(wide))).toFixed(3));
   };
 
   const makeKey = (id, className, html) => {
@@ -25,7 +31,6 @@ VCP.createPhone = ({ navrow, keypad, onPress }) => {
     el.tabIndex = -1;
     el.className = 'key ' + className;
     el.dataset.key = id;
-    el.setAttribute('aria-label', /^[a-z]/.test(id) ? keys[id] : `${id}: ${keys[id]}`);
     el.innerHTML = `<span class="cap">${html}</span>`;
 
     let downAt = 0;
@@ -61,6 +66,23 @@ VCP.createPhone = ({ navrow, keypad, onPress }) => {
 
   pad.forEach((id, i) => {
     const side = ['left', 'mid', 'right'][i % 3];
-    keypad.append(makeKey(id, 'num ' + side, `<b>${id}</b><small>${twoLines(keys[id])}</small>`));
+    keypad.append(makeKey(id, 'num ' + side, `<b>${id}</b><small></small>`));
   });
+
+  // Writes the commands in the current language, and again once the letters have loaded.
+  const label = () => {
+    const { keys } = VCP.text;
+    const write = () => {
+      for (const el of document.querySelectorAll('.key')) {
+        const id = el.dataset.key;
+        el.setAttribute('aria-label', /^[a-z]/.test(id) ? keys[id] : `${id}: ${keys[id]}`);
+        const small = el.querySelector('small');
+        if (small) fitLabel(small, keys[id]);
+      }
+    };
+    write();
+    document.fonts.ready.then(() => keys === VCP.text.keys && write());
+  };
+
+  return { label };
 };

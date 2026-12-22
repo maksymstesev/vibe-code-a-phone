@@ -8,7 +8,9 @@ Open `index.html` in a browser. There is no build step, server or sign-up.
 
 | File | What it holds |
 |---|---|
-| `js/text.en.js` | Every word the player reads (copy this to add a language) |
+| `locales/` | Every word the player reads, one file per language |
+| `js/i18n.js` | The list of languages and how each is drawn on the screen |
+| `js/menu.js` | The language button |
 | `js/font.js` | The pixel font |
 | `js/lcd.js` | The phone screen |
 | `js/phone.js` | The keys: mouse and touch only |
@@ -19,6 +21,12 @@ Open `index.html` in a browser. There is no build step, server or sign-up.
 | `css/style.css` | The handset and the computer and phone layouts |
 | `docs/` | Specification and plan |
 
-Tests need Node and Playwright: `node tests/round.test.js win` (or `bugs`, `limit`), `node tests/snake.test.js`, `node tests/sound.test.js`, `node tests/text.test.js`.
+## Languages
 
-Fonts: Rubik and Shantell Sans, both under the SIL Open Font License (see `fonts/`).
+English, Chinese (Simplified), Hindi, Spanish, Modern Standard Arabic, French, Portuguese (Brazil), Ukrainian and Russian. To add one, copy `locales/en.js`, translate it and add a line in `js/i18n.js`. After changing the Chinese text, run `tools/build-fonts.py`.
+
+## Tests
+
+Tests need Node and Playwright: `node tests/round.test.js win` (or `bugs`, `limit`), `node tests/snake.test.js`, `node tests/sound.test.js`, `node tests/text.test.js`, `node tests/language.test.js`. Set `GAME_LANG=ru` (or another code) to play a test in that language.
+
+Fonts: Rubik, Shantell Sans, Noto Sans Devanagari, Noto Sans Arabic and GNU Unifont, all under the SIL Open Font License (see `fonts/`).

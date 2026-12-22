@@ -8,7 +8,6 @@ VCP.createSnake = ({ lcd, onEat, onOver }) => {
   const LEFT = 2;
   const TOP = 11;
   const DIRS = { 2: [0, -1], 8: [0, 1], 4: [-1, 0], 6: [1, 0] };
-  const { text } = VCP;
 
   let body, dir, turns, food, grow, score, timer, running;
 
@@ -22,13 +21,16 @@ VCP.createSnake = ({ lcd, onEat, onOver }) => {
   };
 
   const draw = () => {
+    const { text } = VCP;
+    const lineHeight = VCP.i18n.current.screen.line;
     lcd.clear();
-    lcd.text(text.snake.score.replace('{n}', score), 1, 0, { bold: true });
+    const rtl = VCP.i18n.current.dir === 'rtl';
+    lcd.text(text.snake.score.replace('{n}', score), rtl ? 95 : 1, lineHeight > 9 ? -1 : 0, { bold: true, align: rtl ? 'right' : 'left' });
     lcd.rect(0, 9, 96, 55);
     lcd.rect(1, 10, 94, 53, 0);
     if (!running) {
       lcd.text(text.snake.title, 48, 15, { bold: true, align: 'center' });
-      text.snake.steer.split('\n').forEach((line, i) => lcd.text(line, 48, 42 + i * 9, { align: 'center' }));
+      text.snake.steer.split('\n').forEach((line, i) => lcd.text(line, 48, 41 + i * lineHeight, { align: 'center' }));
     }
     const at = ([x, y]) => [LEFT + x * CELL, TOP + y * CELL];
     body.forEach((p, i) => {
@@ -64,6 +66,7 @@ VCP.createSnake = ({ lcd, onEat, onOver }) => {
   };
 
   return {
+    draw,
     start() {
       clearTimeout(timer);
       body = [[12, 5], [11, 5], [10, 5], [9, 5]];

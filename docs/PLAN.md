@@ -48,8 +48,11 @@ Steps 1 to 5 are built and self-tested. The full version waits for your review a
 - [ ] A friend plays one round (check 20)
 - **Done when:** every Required check is marked Pass.
 
+### Added after step 6
+- [x] Nine languages with a switch button
+- [ ] A native speaker reads each translation
+
 ### Later (not part of this version)
-- Other languages
 - Keyboard controls
 
 ## How we build

@@ -10,9 +10,12 @@ exports.open = async ({ touch = false, fast = true, init } = {}) => {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  const code = process.env.GAME_LANG; // play the test in another language
+  if (code) await page.addInitScript((c) => localStorage.setItem('vibe-code-o-phone.language', c), code);
   if (init) await page.addInitScript(init);
   if (fast) await page.clock.install();
   await page.goto(url);
+  await page.waitForFunction(() => window.VCP?.inspect);
   if (fast) await page.clock.pauseAt(Date.now() + 5000); // time moves only when a test says so
   const press = async (key) => {
     const box = await page.locator(`[data-key="${key}"]`).boundingBox();

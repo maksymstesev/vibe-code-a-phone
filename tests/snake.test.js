@@ -7,6 +7,12 @@ run(async () => {
   await code();
   check('7-2-2-7 opens Snake', (await t.see()).screen === 'snake');
   await t.shot('snake-start');
+  const inkIn = (top, bottom) => t.page.evaluate(([a, b]) => {
+    const c = document.querySelector('#lcd');
+    const d = c.getContext('2d').getImageData(c.width * 0.15, c.height * a, c.width * 0.7, c.height * (b - a)).data;
+    return d.filter((v, i) => i % 4 === 3 && v > 200).length;
+  }, [top, bottom]);
+  check('the start screen explains steering', (await inkIn(0.64, 0.95)) > 100);
   await t.wait(3000);
   check('it waits for the first steer', !(await t.see()).snake.running);
   await t.press('6');

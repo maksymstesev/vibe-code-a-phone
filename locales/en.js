@@ -1,11 +1,11 @@
-// Every word the player can read lives here, so a translation is one new file.
-// No game logic in this file. {app}, {n} and similar are filled in by the game.
-// The phone screen is small: keep jokes under about 110 characters, plain letters only.
+// English: the original text. Every other file in this folder has the same keys and the
+// same number of lines in every list; tests/text.test.js checks that.
+// {app}, {n} and {time} are filled in by the game. Keep replies short: the screen is small.
+// After changing Chinese text, run tools/build-fonts.py so its pixel font has the new characters.
 window.VCP = window.VCP || {};
+VCP.locales = VCP.locales || {};
 
-VCP.text = {
-  lang: 'en',
-
+VCP.locales.en = {
   page: {
     title: ['Vibe-', 'code-', 'o-phone'],
     tagline: 'It is the year 2000 and your phone has an AI in it. Press keys until it builds your app.',
@@ -14,6 +14,7 @@ VCP.text = {
     sheetGoal: 'Get the app to 100% with 3 bugs or fewer, then press 9. You lose at 10 bugs or when the battery is empty.',
     sheetFoot: 'The wide key with the blue line starts and confirms. C goes back.',
     wordmark: 'vibe 3310',
+    language: 'Language',
   },
 
   // What each key means. Printed on the keys and in the help screen.
@@ -70,8 +71,7 @@ VCP.text = {
     bugs: 'Bugs',
     limit: 'Usage limit',
     limitShort: 'limit',
-    bug: 'bug',
-    bugPlural: 'bugs',
+    bugForms: { one: 'bug', other: 'bugs' },
     noChange: 'no change',
     help: 'Reach 100%, max 3 bugs, then press 9.',
   },

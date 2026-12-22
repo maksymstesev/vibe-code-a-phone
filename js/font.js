@@ -89,6 +89,83 @@ VCP.font = (() => {
     '>': '1 #.. .#. ..# .#. #..',
     '_': '7 ####',
     $: '.### #.#. #.#. .##. .#.# .#.# ###.',
+    '¿': '1 ..#. .... ..#. .#.. #... #..# .##.',
+    '¡': '1 # . # # # # #',
+    '«': '3 .#.# #.#. .#.#',
+    '»': '3 #.#. .#.# #.#.',
+    'œ': '2 .##.#. #..#.# #..### #..#.. .##.##',
+    'ç': '2 .## #.. #.. #.. .## .#.',
+    'Ç': '.##. #..# #... #... #... #..# .##. .#..',
+    // Cyrillic letters without a Latin twin
+    Б: '#### #... #... ###. #..# #..# ###.',
+    Г: '#### #... #... #... #... #... #...',
+    Ґ: '...# #### #... #... #... #... #...',
+    Д: '..##. .#.#. .#.#. .#.#. .#.#. .#.#. ##### #...#',
+    Ж: '#.#.# #.#.# #.#.# .###. #.#.# #.#.# #.#.#',
+    З: '###. ...# ...# .##. ...# ...# ###.',
+    И: '#...# #...# #..## #.#.# ##..# #...# #...#',
+    Л: '..## .#.# .#.# .#.# .#.# .#.# #..#',
+    П: '#### #..# #..# #..# #..# #..# #..#',
+    У: '#..# #..# #..# .### ...# ...# ###.',
+    Ф: '..#.. .###. #.#.# #.#.# #.#.# .###. ..#..',
+    Ц: '#..#. #..#. #..#. #..#. #..#. #..#. ##### ....#',
+    Ч: '#..# #..# #..# .### ...# ...# ...#',
+    Ш: '#.#.# #.#.# #.#.# #.#.# #.#.# #.#.# #####',
+    Щ: '#.#.#. #.#.#. #.#.#. #.#.#. #.#.#. #.#.#. ###### .....#',
+    Ъ: '##... .#... .#... .###. .#..# .#..# .###.',
+    Ы: '#....# #....# #....# ###..# #..#.# #..#.# ###..#',
+    Ь: '#... #... #... ###. #..# #..# ###.',
+    Э: '###. ...# ...# .### ...# ...# ###.',
+    Ю: '#..#. #.#.# #.#.# ###.# #.#.# #.#.# #..#.',
+    Я: '.### #..# #..# .### .#.# #..# #..#',
+    Є: '.### #... #... ###. #... #... .###',
+    б: '...# .##. #... ###. #..# #..# .##.',
+    в: '2 ###. #..# ###. #..# ###.',
+    г: '2 ### #.. #.. #.. #..',
+    ґ: '1 ..# ### #.. #.. #.. #..',
+    д: '2 ..##. .#.#. .#.#. .#.#. ##### #...#',
+    ж: '2 #.#.# #.#.# .###. #.#.# #.#.#',
+    з: '2 ###. ...# .##. ...# ###.',
+    и: '2 #...# #..## #.#.# ##..# #...#',
+    к: '2 #..# #.#. ##.. #.#. #..#',
+    л: '2 ..## .#.# .#.# .#.# #..#',
+    м: '2 #...# ##.## #.#.# #...# #...#',
+    н: '2 #..# #..# #### #..# #..#',
+    п: '2 #### #..# #..# #..# #..#',
+    т: '2 ##### ..#.. ..#.. ..#.. ..#..',
+    ф: '1 ..#.. .###. #.#.# #.#.# .###. ..#..',
+    ц: '2 #..#. #..#. #..#. #..#. ##### ....#',
+    ч: '2 #..# #..# .### ...# ...#',
+    ш: '2 #.#.# #.#.# #.#.# #.#.# #####',
+    щ: '2 #.#.#. #.#.#. #.#.#. #.#.#. ###### .....#',
+    ъ: '2 ##... .#... .###. .#..# .###.',
+    ы: '2 #....# #....# ###..# #..#.# ###..#',
+    ь: '2 #... #... ###. #..# ###.',
+    э: '2 ###. ...# .### ...# ###.',
+    ю: '2 #..#. #.#.# ###.# #.#.# #..#.',
+    я: '2 .### #..# .### .#.# #..#',
+    є: '2 .### #... ###. #... .###',
+    'ı': '2 .#. .#. .#. .#. .#.', // carries the marks of i
+  };
+  // Cyrillic letters that look the same as Latin ones
+  [...'АВЕКМНОРСТХІаеорсухі'].forEach((ch, i) => (src[ch] = src['ABEKMHOPCTXIaeopcyxi'[i]]));
+
+  // Accents are drawn at half-pixel size above the letter, so they stay readable.
+  const MARKS = {
+    acute: ['..##', '.##.', '##..'],
+    grave: ['##..', '.##.', '..##'],
+    hat: ['..##..', '.####.', '##..##'],
+    tilde: ['.###..##', '##..###.'],
+    dots: ['##..##', '##..##'],
+    breve: ['##..##', '.####.'],
+  };
+  const ACCENTED = {
+    acute: 'áaéeíıóoúuÁAÉEÍIÓOÚU',
+    grave: 'àaèeùuÀAÈE',
+    hat: 'âaêeîıôoûuÂAÊEÔO',
+    tilde: 'ãañnõoÃAÑNÕO',
+    dots: 'ëeïıüuёеїıЁЕЇIÜU',
+    breve: 'йиЙИўу',
   };
 
   const glyphs = {};
@@ -99,6 +176,19 @@ VCP.font = (() => {
     glyphs[ch] = { top, rows, w: rows[0].length };
   }
   glyphs[' '] = { top: 0, rows: [], w: 2 };
+  glyphs['\u00a0'] = glyphs[' '];
+  glyphs['’'] = glyphs["'"];
+  for (const [mark, pairs] of Object.entries(ACCENTED)) {
+    for (let i = 0; i < pairs.length; i += 2) {
+      const base = glyphs[pairs[i + 1]];
+      // Capitals give up two rows to make room for the mark.
+      const rows = base.top ? base.rows : [0, 2, 3, 4, 6].map((r) => base.rows[r]);
+      glyphs[pairs[i]] = { top: 2, rows, w: base.w, mark: MARKS[mark] };
+    }
+  }
+
+  // Letters with one-pixel gaps, such as m, get only half a pixel in bold, or they would fill in.
+  for (const g of Object.values(glyphs)) g.dense = g.rows.filter((row) => row.includes('#.#')).length > 2;
 
   const get = (ch) => glyphs[ch] || glyphs['?'];
 
@@ -106,8 +196,8 @@ VCP.font = (() => {
   const width = (str, bold = false) =>
     [...str].reduce((sum, ch) => sum + get(ch).w + (bold ? 2 : 1), 0) - 1;
 
-  // Calls plot(x, y) for every lit pixel of the string.
-  const draw = (str, plot, bold = false) => {
+  // Calls plot(x, y) for every lit pixel of the string, and plotHalf in half pixels for accents.
+  const draw = (str, plot, bold = false, plotHalf = null) => {
     let x = 0;
     for (const ch of str) {
       const g = get(ch);
@@ -115,27 +205,19 @@ VCP.font = (() => {
         for (let c = 0; c < g.w; c++) {
           if (row[c] !== '#') continue;
           plot(x + c, g.top + r);
-          if (bold) plot(x + c + 1, g.top + r);
+          if (bold && g.dense && plotHalf) {
+            plotHalf((x + c) * 2 + 2, (g.top + r) * 2);
+            plotHalf((x + c) * 2 + 2, (g.top + r) * 2 + 1);
+          } else if (bold) plot(x + c + 1, g.top + r);
         }
       });
+      if (g.mark && plotHalf) {
+        const left = x * 2 + Math.round((g.w * 2 + (bold ? 2 : 0) - g.mark[0].length) / 2);
+        g.mark.forEach((row, r) => [...row].forEach((dot, c) => dot === '#' && plotHalf(left + c, r)));
+      }
       x += g.w + (bold ? 2 : 1);
     }
   };
 
-  // Breaks text into lines that fit maxWidth pixels.
-  const wrap = (str, maxWidth, bold = false) => {
-    const lines = [];
-    let line = '';
-    for (const word of str.split(' ')) {
-      const next = line ? line + ' ' + word : word;
-      if (line && width(next, bold) > maxWidth) {
-        lines.push(line);
-        line = word;
-      } else line = next;
-    }
-    if (line) lines.push(line);
-    return lines;
-  };
-
-  return { width, draw, wrap, has: (ch) => ch in glyphs };
+  return { width, draw, has: (ch) => ch in glyphs };
 })();

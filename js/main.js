@@ -1,53 +1,55 @@
 // Wires the page together: the desk, then one small screen for each state of the phone.
-{
-  const { text, font, sound } = VCP;
+// Screens look their words up each time they draw, so the language can change at any moment.
+const start = () => {
+  const { font, sound, i18n } = VCP;
+  let { text } = VCP; // the current language; replaced by setLanguage
   const $ = (id) => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const fill = (str, values) => str.replace(/\{(\w+)\}/g, (_, name) => values[name]);
   const capital = (str) => str[0].toUpperCase() + str.slice(1);
 
-  // Deals every line of a list once before repeating any.
+  // Deals every line of a list once before repeating any. Returns the line's position,
+  // which is the same line in every language.
   const decks = new Map();
-  const deal = (list) => {
-    let deck = decks.get(list);
+  const deal = (name, list) => {
+    let deck = decks.get(name);
     if (!deck?.length) {
-      deck = [...list];
+      deck = list.map((_, i) => i);
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
       }
-      decks.set(list, deck);
+      decks.set(name, deck);
     }
     return deck.pop();
   };
 
   // ---------- Desk: title, note, card ----------
-  for (const el of document.querySelectorAll('[data-text]')) el.textContent = text.page[el.dataset.text];
-
-  // The title is set in the phone's own pixel font.
-  const title = $('title');
-  title.setAttribute('aria-label', text.page.title.join(''));
   const TITLE_LINE = 10;
-  let path = '';
-  let widest = 0;
-  text.page.title.forEach((line, row) => {
-    widest = Math.max(widest, font.width(line, true) + 1);
-    font.draw(line, (x, y) => (path += `M${x} ${y + row * TITLE_LINE}h1v1h-1z`), true);
-  });
-  const height = text.page.title.length * TITLE_LINE - 2;
-  title.innerHTML = `<svg viewBox="0 0 ${widest} ${height}" shape-rendering="crispEdges" aria-hidden="true"><path d="${path}"/></svg>`;
-
-  $('sheet').innerHTML = Object.entries(text.effects)
-    .map(([key, effect]) => `<div><dt>${key}</dt><dd>${effect}</dd></div>`)
-    .join('');
+  const dressDesk = () => {
+    for (const el of document.querySelectorAll('[data-text]')) el.textContent = text.page[el.dataset.text];
+    // The title is set in the phone's own pixel font.
+    const title = $('title');
+    title.setAttribute('aria-label', text.page.title.join(''));
+    let path = '';
+    let widest = 0;
+    text.page.title.forEach((line, row) => {
+      widest = Math.max(widest, font.width(line, true) + 1);
+      font.draw(line, (x, y) => (path += `M${x} ${y + row * TITLE_LINE}h1v1h-1z`), true);
+    });
+    const height = text.page.title.length * TITLE_LINE - 2;
+    title.innerHTML = `<svg viewBox="0 0 ${widest} ${height}" shape-rendering="crispEdges" aria-hidden="true"><path d="${path}"/></svg>`;
+    $('sheet').innerHTML = Object.entries(text.effects)
+      .map(([key, effect]) => `<div><dt>${key}</dt><dd>${effect}</dd></div>`)
+      .join('');
+  };
 
   // ---------- Drawing helpers ----------
   const lcd = VCP.createLcd($('lcd'));
-  const LINE = 9;
-  const BODY_TOP = 10;
-  const BODY_LINES = 5;
-  const FOOT = 56;
+  const WIDTH = 94;
+  const rtl = () => i18n.current.dir === 'rtl';
+  const metrics = () => i18n.current.screen; // line height and rows for the current script
+  const bodyLines = () => Math.floor((metrics().foot - metrics().top + 1) / metrics().line);
 
   const ROBOT = [
     '...........##...........',
@@ -112,12 +114,15 @@
     battery(game.limit);
     for (let x = 0; x < 96; x += 2) lcd.set(x, 8);
   };
-  const foot = (label) => lcd.text(label, 48, FOOT, { bold: true, align: 'center' });
+  const foot = (label) => lcd.text(label, 48, metrics().foot, { bold: lcd.measure(label, true) <= WIDTH, align: 'center' });
   const arrows = (up, down) => {
-    if (up) lcd.sprite(['..#..', '.###.', '#####'], 90, FOOT);
-    if (down) lcd.sprite(['#####', '.###.', '..#..'], 90, FOOT + 4);
+    if (up) lcd.sprite(['..#..', '.###.', '#####'], rtl() ? 1 : 90, 56);
+    if (down) lcd.sprite(['#####', '.###.', '..#..'], rtl() ? 1 : 90, 60);
   };
-  const lines = (list, top = BODY_TOP) => list.forEach((line, i) => lcd.text(line, 1, top + i * LINE));
+  // One line of running text, from the right edge in right-to-left languages.
+  const row = (str, y, bold = false) => lcd.text(str, rtl() ? 95 : 1, y, { bold, align: rtl() ? 'right' : 'left' });
+  // Keeps the sign in front of a number in right-to-left text.
+  const number = (str) => (rtl() ? `\u2066${str}\u2069` : str);
 
   // ---------- Shake ----------
   const phone = $('phone');
@@ -132,7 +137,8 @@
   // ---------- Screens ----------
   // A screen has draw(), and may have enter(), leave() and press(key).
   let game = null;
-  let app = '';
+  let appIndex = 0;
+  const app = () => text.apps[appIndex];
   let startedAt = 0;
   let screen = null;
   let timers = [];
@@ -145,8 +151,8 @@
     lcd.clear();
     screen.draw();
     if (Date.now() < toastUntil) {
-      lcd.rect(0, FOOT - 2, 96, 10);
-      lcd.text(sound.muted ? text.screen.soundOff : text.screen.soundOn, 48, FOOT - 1, { bold: true, align: 'center', on: 0 });
+      lcd.rect(0, 53, 96, 11);
+      lcd.text(sound.muted ? text.screen.soundOff : text.screen.soundOn, 48, Math.min(55, metrics().foot + 1), { bold: true, align: 'center', on: 0 });
     }
     lcd.flush();
   };
@@ -160,15 +166,20 @@
   };
 
   // Long text that streams in and scrolls. onNext runs on Navi once everything is shown.
-  const reader = (message, { label = '', instant = false, top = meters, onNext = null, press = null, enter = null } = {}) => {
-    const all = message.split('\n').flatMap((part) => font.wrap(part, 94));
-    const total = all.join('').length;
-    const last = Math.max(0, all.length - BODY_LINES);
+  // message and label are functions, so they follow the current language.
+  const reader = (message, { label = () => '', instant = false, top = meters, onNext = null, press = null, enter = null } = {}) => {
+    let all, total, last;
+    const layout = () => {
+      all = message().split('\n').flatMap((part) => lcd.wrap(part, WIDTH));
+      total = all.join('').length;
+      last = Math.max(0, all.length - bodyLines());
+    };
+    layout();
     let shown = instant || calm.matches ? total : 0;
     let at = 0;
     const self = {
       enter() {
-        say(message + (label ? ' ' + label : ''));
+        say(`${message()} ${label()}`);
         enter?.();
         if (shown >= total) return;
         every(40, () => {
@@ -177,18 +188,25 @@
           paint();
         });
       },
+      relayout() {
+        layout();
+        shown = total;
+        at = Math.min(at, last);
+      },
       draw() {
         top();
         let left = shown;
         const visible = all.map((line) => {
-          const part = line.slice(0, Math.max(0, left));
+          let part = line.slice(0, Math.max(0, left));
+          // Hindi and Arabic letters join up, so those stream in whole words.
+          if (part.length < line.length && metrics().font && line.includes(' ')) part = part.slice(0, part.lastIndexOf(' ') + 1);
           left -= line.length;
           return part;
         });
-        lines(visible.slice(at, at + BODY_LINES));
+        visible.slice(at, at + bodyLines()).forEach((line, i) => row(line, metrics().top + i * metrics().line));
         if (shown < total) return;
         arrows(at > 0, at < last);
-        foot(at < last ? text.screen.more : label);
+        foot(at < last ? text.screen.more : label());
       },
       press(key) {
         const scroll = (by) => {
@@ -202,7 +220,7 @@
             shown = total;
             return paint();
           }
-          if (at < last) return scroll(BODY_LINES - 1);
+          if (at < last) return scroll(bodyLines() - 1);
           return onNext?.();
         }
         press?.(key);
@@ -251,7 +269,7 @@
           return go(snakeScreen());
         }
         if (dialed.length >= 7) {
-          return go(reader(text.screen.badNumber, { label: text.screen.ok, top: signal, onNext: () => go(idle()), press: (k) => k === 'c' && go(idle()) }));
+          return go(reader(() => text.screen.badNumber, { label: () => text.screen.ok, top: signal, onNext: () => go(idle()), press: (k) => k === 'c' && go(idle()) }));
         }
         paint();
       },
@@ -261,15 +279,15 @@
   // --- Intro ---
   const newGame = () => {
     game = VCP.createGame();
-    app = deal(text.apps);
+    appIndex = deal('apps', text.apps);
     startedAt = Date.now();
     intro(0);
   };
   const intro = (page) => {
     const lastPage = page === text.intro.length - 1;
     go(
-      reader(fill(text.intro[page], { app }), {
-        label: lastPage ? text.screen.go : text.screen.next,
+      reader(() => fill(text.intro[page], { app: app() }), {
+        label: () => (lastPage ? text.screen.go : text.screen.next),
         onNext: () => (lastPage ? go(ready()) : intro(page + 1)),
         press: (key) => key === 'c' && (page ? intro(page - 1) : go(idle())),
       })
@@ -291,7 +309,8 @@
       draw() {
         meters();
         lcd.sprite(ROBOT, 36, 16);
-        lcd.text(capital(app).length > 20 ? text.screen.idleName : capital(app), 48, 38, { align: 'center' });
+        const name = capital(app());
+        lcd.text(lcd.measure(name) > WIDTH ? text.screen.idleName : name, 48, 38, { align: 'center' });
         foot(text.screen.prompt);
       },
       press: play,
@@ -299,13 +318,14 @@
   };
 
   const thinking = (key) => {
-    const list = key === '8' ? text.thinkingSwarm : key === '9' && game.canShip() ? text.thinkingShip : text.thinking;
-    const words = font.wrap(deal(list), 94);
+    const list = key === '8' ? 'thinkingSwarm' : key === '9' && game.canShip() ? 'thinkingShip' : 'thinking';
+    const index = deal(list, text[list]);
+    const words = () => text[list][index];
     let dots = 0;
     return {
       name: 'thinking',
       enter() {
-        say(words.join(' '));
+        say(words());
         if (key === '8') {
           shake('shake');
           sound.vibrate([60, 40, 60, 40, 120]);
@@ -326,7 +346,7 @@
         meters();
         if (key === '8') [6, 36, 66].forEach((x, i) => lcd.sprite((dots + i) % 2 ? ROBOT : BLINK, x, 14 + ((dots + i) % 2)));
         else lcd.sprite(dots === 3 ? BLINK : ROBOT, 36, 14);
-        words.forEach((line, i) => lcd.text(line, 48, 34 + i * LINE, { align: 'center' }));
+        lcd.wrap(words(), WIDTH).forEach((line, i) => lcd.text(line, 48, 33 + i * metrics().line, { align: 'center' }));
         for (let i = 0; i < 3; i++) lcd.rect(40 + i * 7, 57, i < dots ? 3 : 1, i < dots ? 3 : 1);
       },
     };
@@ -335,19 +355,21 @@
   const deltaLabel = ({ progress, bugs, limit }, withLimit = false) => {
     const sign = (n) => (n > 0 ? '+' : '') + n;
     const parts = [];
-    if (progress) parts.push(`${sign(progress)}%`);
-    if (bugs) parts.push(`${sign(bugs)} ${Math.abs(bugs) === 1 ? text.screen.bug : text.screen.bugPlural}`);
-    if (withLimit && limit && parts.length < 2) parts.push(`${sign(limit)} ${text.screen.limitShort}`);
+    if (progress) parts.push(number(`${sign(progress)}%`));
+    if (bugs) parts.push(`${number(sign(bugs))} ${i18n.plural(bugs, text.screen.bugForms)}`);
+    if (withLimit && limit && parts.length < 2) parts.push(`${number(sign(limit))} ${text.screen.limitShort}`);
     return parts.join(' ') || text.screen.noChange;
   };
 
   const reply = (key, { outcome, delta }, instant = false) => {
     if (outcome === 'win') return ending();
-    const joke = fill(deal(text.replies[key][outcome]), { n: game.progress });
+    const index = deal(`${key} ${outcome}`, text.replies[key][outcome]);
+    const progress = game.progress;
+    const joke = () => fill(text.replies[key][outcome][index], { n: progress });
     const build = (again) => {
       const finish = () => go(ending());
       const page = reader(joke, {
-        label: deltaLabel(delta),
+        label: () => deltaLabel(delta),
         instant: again,
         enter() {
           if (again) return;
@@ -371,12 +393,12 @@
   // --- Incoming call ---
   const RING_MS = 20000; // then it counts as rejected
   const ringing = (kind, back) => {
-    const { from, answered } = text.calls[kind];
     let tick = 0;
     const end = (accepted) => {
       const delta = game.endCall(kind, accepted);
-      const page = reader(accepted ? answered : deal(text.calls.rejected), {
-        label: deltaLabel(delta, true),
+      const index = deal('rejected', text.calls.rejected);
+      const page = reader(() => (accepted ? text.calls[kind].answered : text.calls.rejected[index]), {
+        label: () => deltaLabel(delta, true),
         onNext: back,
         press: (key) => (key === 'c' || /^\d$/.test(key)) && back(),
       });
@@ -386,7 +408,7 @@
     return {
       name: 'ringing',
       enter() {
-        say(`${from} ${text.screen.calling}. ${text.screen.answer}. ${text.screen.reject}`);
+        say(`${text.calls[kind].from} ${text.screen.calling}. ${text.screen.answer}. ${text.screen.reject}`);
         sound.startRing();
         shake('ringing');
         every(250, () => {
@@ -402,7 +424,7 @@
       draw() {
         lcd.sprite(HANDSET, 40, 4 + (tick % 2));
         for (const [x, w] of [[33, 1], [62, 1], [30, 1], [65, 1]].slice(0, tick % 2 ? 4 : 2)) lcd.rect(x, 5, w, 6);
-        lcd.text(from, 48, 16, { bold: true, size: 1, align: 'center' });
+        lcd.text(text.calls[kind].from, 48, 16, { bold: true, align: 'center' });
         lcd.text(text.screen.calling, 48, 26, { align: 'center' });
         lcd.text(text.screen.reject, 48, 42, { align: 'center' });
         foot(text.screen.answer);
@@ -428,11 +450,12 @@
       ];
       rows.forEach(([name, value, part], i) => {
         const y = i * 18;
-        lcd.text(name, 1, y);
-        lcd.text(value, 95, y, { bold: true, align: 'right' });
-        lcd.rect(1, y + 9, 94, 5);
-        lcd.rect(2, y + 10, 92, 3, 0);
-        lcd.rect(2, y + 10, Math.round(92 * part), 3);
+        const width = Math.round(92 * part);
+        row(name, y);
+        lcd.text(value, rtl() ? 1 : 95, y, { bold: true, align: rtl() ? 'left' : 'right' });
+        lcd.rect(1, y + metrics().line, 94, 5);
+        lcd.rect(2, y + metrics().line + 1, 92, 3, 0);
+        lcd.rect(rtl() ? 94 - width : 2, y + metrics().line + 1, width, 3);
       });
       foot(text.screen.ok);
     },
@@ -440,23 +463,31 @@
   });
 
   const help = () => {
-    const list = [...font.wrap(text.screen.help, 88)];
-    for (const [key, effect] of Object.entries(text.effects)) {
-      list.push({ heading: `${key} ${text.keys[key]}` }, ...font.wrap(effect, 88));
-    }
-    for (const key of ['0', '#']) list.push({ heading: `${key} ${text.keys[key]}` });
-    const page = 6;
-    const last = list.length - page;
+    let list, page, last;
+    const layout = () => {
+      list = lcd.wrap(text.screen.help, 88);
+      for (const [key, effect] of Object.entries(text.effects)) {
+        list.push({ heading: `${key} ${text.keys[key]}` }, ...lcd.wrap(effect, 88));
+      }
+      for (const key of ['0', '#']) list.push({ heading: `${key} ${text.keys[key]}` });
+      page = Math.floor((metrics().foot + 1) / metrics().line);
+      last = list.length - page;
+    };
+    layout();
     let at = 0;
     const scroll = (by) => {
       at = Math.min(last, Math.max(0, at + by));
       paint();
     };
     return {
+      relayout() {
+        layout();
+        at = Math.min(at, last);
+      },
       enter: () => say(`${text.screen.help} ${Object.entries(text.effects).map(([k, e]) => `${k}, ${text.keys[k]}: ${e}.`).join(' ')}`),
       draw() {
         list.slice(at, at + page).forEach((line, i) =>
-          line.heading ? lcd.text(line.heading, 1, i * LINE, { bold: true }) : lcd.text(line, 1, i * LINE)
+          line.heading ? row(line.heading, i * metrics().line, lcd.measure(line.heading, true) <= WIDTH) : row(line, i * metrics().line)
         );
         arrows(at > 0, at < last);
         foot(at < last ? text.screen.more : text.screen.ok);
@@ -472,8 +503,8 @@
   };
 
   const quit = () =>
-    reader(text.screen.quit, {
-      label: text.screen.quitYes,
+    reader(() => text.screen.quit, {
+      label: () => text.screen.quitYes,
       instant: true,
       onNext: () => go(idle()),
       press: orPlay,
@@ -484,16 +515,17 @@
     const kind = game.over;
     const seconds = Math.round((Date.now() - startedAt) / 1000);
     const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-    const stats = fill(text.over.stats, { n: game.requests, time });
-    const story = capital(fill(deal(text.over[kind].lines), { app }));
+    const index = deal(`over ${kind}`, text.over[kind].lines);
+    const requests = game.requests;
+    const story = () => `${capital(fill(text.over[kind].lines[index], { app: app() }))}\n${fill(text.over.stats, { n: requests, time })}`;
     const won = kind === 'win';
     let tick = 0;
     const result = () => {
-      const page = reader(`${story}\n${stats}`, {
-        label: text.screen.again,
+      const page = reader(story, {
+        label: () => text.screen.again,
         top: () => {
-          lcd.rect(0, 0, 96, 9);
-          lcd.text(text.over[kind].title, 48, 1, { bold: true, align: 'center', on: 0 });
+          lcd.rect(0, 0, 96, metrics().top - 1);
+          lcd.text(text.over[kind].title, 48, metrics().font ? 0 : 1, { bold: true, align: 'center', on: 0 });
         },
         onNext: newGame,
         press: (key) => key === 'c' && go(idle()),
@@ -557,7 +589,7 @@
         snake.start();
       },
       leave: snake.stop,
-      draw() {},
+      draw: snake.draw,
       press: (key) => (key === 'c' ? go(idle()) : snake.steer(key)),
     };
   };
@@ -582,7 +614,7 @@
   });
 
   // ---------- Keys ----------
-  VCP.createPhone({
+  const keysOnPhone = VCP.createPhone({
     navrow: $('navrow'),
     keypad: $('keypad'),
     onPress(key) {
@@ -602,6 +634,29 @@
 
   go(idle());
 
+  // ---------- Language ----------
+  const setLanguage = async (code) => {
+    try {
+      await i18n.use(code);
+    } catch {
+      return false; // the file did not load: stay with the current language
+    }
+    text = VCP.text;
+    dressDesk();
+    keysOnPhone.label();
+    screen?.relayout?.();
+    screen && paint();
+    return true;
+  };
+  dressDesk();
+  keysOnPhone.label();
+  VCP.createLanguageMenu({ root: $('language'), onPick: setLanguage });
+
   // Read-only view for tests.
-  VCP.inspect = () => ({ screen: screen.name, game: game && { ...game }, snake: screen.snake?.state(), ringing: sound.ringing, muted: sound.muted });
-}
+  VCP.inspect = () => ({ screen: screen.name, game: game && { ...game }, snake: screen.snake?.state(), ringing: sound.ringing, muted: sound.muted, language: i18n.current.code });
+};
+
+VCP.i18n
+  .use(VCP.i18n.preferred())
+  .catch(() => VCP.i18n.use('en'))
+  .then(start);
