@@ -11,7 +11,7 @@ VCP.text = {
     note: 'This keyboard is retired. Click the phone instead.',
     sheetTitle: 'What the keys say',
     sheetFoot: 'The wide key with the blue line starts and confirms. C goes back.',
-    wordmark: 'vibecode',
+    wordmark: 'vibe 3310',
   },
 
   // What each key means. Printed on the keys, on the desk card and on the phone screen.
