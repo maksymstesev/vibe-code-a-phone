@@ -103,9 +103,10 @@ VCP.createGame = (random = Math.random) => {
     if (key !== '6' && (delta.progress || delta.bugs)) undo = { progress: g.progress, bugs: g.bugs };
     insight = key === '7';
     delta = change(delta);
+    const builds = '1238'.includes(key);
     if (delta.bugs > 0 && key !== '6') g.streak = 0;
-    else if ('1238'.includes(key)) g.streak++;
-    const charged = !g.used.charge && g.streak >= R.streak.builds && g.limit <= R.streak.below;
+    else if (builds) g.streak++;
+    const charged = builds && !g.used.charge && g.streak >= R.streak.builds && g.limit <= R.streak.below;
     if (charged) {
       g.used.charge = true;
       g.streak = 0;

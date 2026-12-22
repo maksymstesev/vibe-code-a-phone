@@ -57,8 +57,9 @@ run(async () => {
   const big = [await ask('1'), await ask('1')];
   check('bigger model: double progress, double cost', r.spent && big.every((d) => d.limit === -4 && d.progress === 6), JSON.stringify(big));
 
-  // Drain the battery with an early launch, then build without bugs.
-  for (let i = 0; i < 30 && (await t.see()).game.limit > 52; i++) await ask('9');
+  // Drain the battery with early launches. The streak is ready, but only building may recharge.
+  for (let i = 0; i < 30 && (await t.see()).game.limit > 48; i++) await ask('9');
+  check('a launch attempt does not recharge', !(await t.see()).game.used.charge);
   let charged = null;
   for (let i = 0; i < 8 && !charged; i++) { const d = await ask('1'); if (d.limit > 20) charged = d; }
   g = (await t.see()).game;
