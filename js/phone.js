@@ -10,7 +10,8 @@ VCP.createPhone = ({ navrow, keypad, onPress }) => {
 
   // Longer commands go on two lines, split at the space nearest the middle.
   const twoLines = (str) => {
-    if (str.length <= 8) return str;
+    const capitals = str.replace(/[^A-Z]/g, '').length; // capitals are wider
+    if (str.length + capitals / 3 <= 9) return str;
     const spaces = [...str].flatMap((ch, i) => (ch === ' ' ? [i] : []));
     if (!spaces.length) return str;
     const mid = (str.length - 1) / 2;

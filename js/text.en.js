@@ -27,7 +27,7 @@ VCP.text = {
     5: 'Fix it',
     6: 'Revert',
     7: 'Explain yourself',
-    8: 'Vibe harder',
+    8: 'SWARM IT',
     9: 'Ship to prod',
     0: 'Show status',
     '*': 'Help',
