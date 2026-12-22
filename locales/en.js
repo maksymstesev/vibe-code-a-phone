@@ -12,6 +12,7 @@ VCP.locales.en = {
     note: 'This keyboard is retired. Click the phone instead.',
     sheetTitle: 'How to win',
     sheetGoal: 'Get the app to 100% with 3 bugs or fewer, then press 9. You lose at 10 bugs or when the battery is empty.',
+    sheetBoosts: 'Once per round: the mug makes 3 requests free, the disk doubles progress and cost for 3. Below half battery, 3 builds in a row with no new bug recharge it.',
     sheetFoot: 'The wide key with the blue line starts and confirms. C goes back.',
     wordmark: 'vibe 3310',
     language: 'Language',
@@ -290,6 +291,24 @@ VCP.locales.en = {
     stats: '{n} prompts in {time}',
   },
 
+  // The desk boosts: the mug, the floppy disk and the clean streak.
+  boosts: {
+    coffee: { title: 'Coffee: the next 3 requests are free', short: '3 free', lines: [
+      'Coffee! For whom? I do not have a mouth. Next 3 are free.',
+      'I can taste the deadline. The next 3 requests are free.',
+      'Productivity is up 300%. Source: coffee. Next 3 are free.',
+    ] },
+    model: { title: 'Bigger model: twice the progress and twice the cost for 3 requests', short: 'x2 for 3', lines: [
+      'I am bigger now. Same mistakes, longer words.',
+      'Bigger model loaded. It already looks down on the old me.',
+      'Now with more parameters. Nobody knows what they do.',
+    ] },
+    charge: { title: 'Clean streak: 3 builds in a row with no new bug recharge a low battery', lines: [
+      'Three clean builds in a row! The battery is full. So am I.',
+      'No new bugs, three times! Even the battery is impressed. Full!',
+      'A clean streak! I found a charger in the code. Battery full.',
+    ] },
+  },
   snake: {
     title: 'SaaS Snake',
     steer: '2 up, 8 down\n4 left, 6 right',

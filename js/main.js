@@ -72,6 +72,8 @@ const start = () => {
     i === 6 || i === 7 || i === 9 ? row.slice(0, 5) + '..............' + row.slice(19) : row
   );
   const BUG = ['#.....#', '.#.#.#.', '..###..', '#.###.#', '.#####.', '#.###.#', '..###..'];
+  const CUP = ['.#.#...', '.#.#...', '#####..', '#######', '#####.#', '#######', '.###...'];
+  const CHIP = ['.#.#.#.', '#######', '.#...#.', '##.#.##', '.#...#.', '#######', '.#.#.#.'];
   const HANDSET = [
     '..############..',
     '.##############.',
@@ -111,6 +113,10 @@ const start = () => {
     lcd.text(`${game.progress}%`, 1, 0, { bold: true });
     lcd.sprite(BUG, 42, 0);
     lcd.text(String(game.bugs), 52, 0, { bold: true });
+    if (game.boost) {
+      lcd.sprite(game.boost.kind === 'coffee' ? CUP : CHIP, 60, 0);
+      lcd.text(String(game.boost.left), 69, 0, { bold: true });
+    }
     battery(game.limit);
     for (let x = 0; x < 96; x += 2) lcd.set(x, 8);
   };
@@ -143,6 +149,8 @@ const start = () => {
   let screen = null;
   let timers = [];
   let toastUntil = 0;
+  let toastText = () => '';
+  let building = false; // true from the end of the intro until the round ends
 
   const after = (ms, fn) => timers.push(setTimeout(fn, ms));
   const every = (ms, fn) => timers.push(setInterval(fn, ms));
@@ -152,9 +160,15 @@ const start = () => {
     screen.draw();
     if (Date.now() < toastUntil) {
       lcd.rect(0, 53, 96, 11);
-      lcd.text(sound.muted ? text.screen.soundOff : text.screen.soundOn, 48, Math.min(55, metrics().foot + 1), { bold: true, align: 'center', on: 0 });
+      lcd.text(toastText(), 48, Math.min(55, metrics().foot + 1), { bold: true, align: 'center', on: 0 });
     }
     lcd.flush();
+  };
+  const toast = (words, ms = 1100) => {
+    toastText = words;
+    toastUntil = Date.now() + ms;
+    paint();
+    setTimeout(paint, ms + 50);
   };
   const go = (next) => {
     screen?.leave?.();
@@ -238,6 +252,8 @@ const start = () => {
       name: 'idle',
       enter() {
         game = null;
+        building = false;
+        dressBoosts();
         shake(null);
         say(`${text.screen.idleName}. ${text.screen.start}`);
         if (calm.matches) return;
@@ -279,16 +295,22 @@ const start = () => {
   // --- Intro ---
   const newGame = () => {
     game = VCP.createGame();
+    building = false;
+    dressBoosts();
     appIndex = deal('apps', text.apps);
     startedAt = Date.now();
     intro(0);
+  };
+  const begin = () => {
+    building = true;
+    go(ready());
   };
   const intro = (page) => {
     const lastPage = page === text.intro.length - 1;
     go(
       reader(() => fill(text.intro[page], { app: app() }), {
         label: () => (lastPage ? text.screen.go : text.screen.next),
-        onNext: () => (lastPage ? go(ready()) : intro(page + 1)),
+        onNext: () => (lastPage ? begin() : intro(page + 1)),
         press: (key) => key === 'c' && (page ? intro(page - 1) : go(idle())),
       })
     );
@@ -305,6 +327,7 @@ const start = () => {
   const ready = () => {
     resume = ready;
     return {
+      open: true,
       enter: () => say(text.screen.prompt),
       draw() {
         meters();
@@ -361,11 +384,12 @@ const start = () => {
     return parts.join(' ') || text.screen.noChange;
   };
 
-  const reply = (key, { outcome, delta }, instant = false) => {
+  const reply = (key, { outcome, delta, charged }, instant = false) => {
     if (outcome === 'win') return ending();
-    const index = deal(`${key} ${outcome}`, text.replies[key][outcome]);
+    const list = () => (charged ? text.boosts.charge.lines : text.replies[key][outcome]);
+    const index = deal(charged ? 'charge' : `${key} ${outcome}`, list());
     const progress = game.progress;
-    const joke = () => fill(text.replies[key][outcome][index], { n: progress });
+    const joke = () => fill(list()[index], { n: progress });
     const build = (again) => {
       const finish = () => go(ending());
       const page = reader(joke, {
@@ -374,7 +398,7 @@ const start = () => {
         enter() {
           if (again) return;
           const bad = delta.bugs >= 3 || ['worse', 'early', 'buggy'].includes(outcome) || game.over;
-          sound.tune(bad ? 'bad' : 'reply');
+          sound.tune(bad ? 'bad' : charged ? 'charge' : 'reply');
           if (bad) {
             shake('shake');
             sound.vibrate([80, 50, 80]);
@@ -384,11 +408,55 @@ const start = () => {
         press: (k) => (game.over ? finish() : play(k)),
       });
       page.name = 'reply';
+      page.open = !game.over;
       return page;
     };
     resume = () => build(true);
     return build(instant);
   };
+
+  // --- Boosts: the mug and the disk on the desk ---
+  const boostButtons = [...document.querySelectorAll('.boost')];
+  const dressBoosts = () => {
+    for (const el of boostButtons) {
+      const { title } = text.boosts[el.dataset.boost];
+      el.title = title;
+      el.setAttribute('aria-label', title);
+      el.classList.toggle('spent', !!game?.used[el.dataset.boost]);
+    }
+  };
+  const boostMessage = (kind) => {
+    const index = deal(kind, text.boosts[kind].lines);
+    const page = reader(() => text.boosts[kind].lines[index], {
+      label: () => text.boosts[kind].short,
+      onNext: () => go(resume()),
+      press: (key) => (key === 'c' ? go(resume()) : play(key)),
+    });
+    page.name = 'boost';
+    page.open = true;
+    return page;
+  };
+  const pressBoost = (el) => {
+    const kind = el.dataset.boost;
+    // Only while the app is being built, once per round, one at a time. Otherwise it just shakes.
+    if (!building || !game.useBoost(kind)) {
+      el.classList.remove('wobble');
+      void el.offsetWidth;
+      el.classList.add('wobble');
+      sound.tune('clink');
+      return;
+    }
+    dressBoosts();
+    sound.tune('boost');
+    sound.vibrate([30, 40, 60]);
+    if (screen.open) go(boostMessage(kind));
+    else toast(() => text.boosts[kind].short, 1600); // the AI is thinking or the phone rings
+  };
+  for (const el of boostButtons) {
+    el.addEventListener('mousedown', (e) => e.preventDefault()); // no focus, so no keyboard
+    el.addEventListener('click', () => pressBoost(el));
+    el.addEventListener('animationend', () => el.classList.remove('wobble'));
+  }
 
   // --- Incoming call ---
   const RING_MS = 20000; // then it counts as rejected
@@ -441,6 +509,7 @@ const start = () => {
   const orPlay = (key) => (key === 'c' ? back() : play(key));
 
   const status = () => ({
+    open: true,
     enter: () => say(`${text.screen.progress} ${game.progress}%. ${text.screen.bugs} ${game.bugs}/${VCP.rules.maxBugs}. ${text.screen.limit} ${game.limit}%.`),
     draw() {
       const rows = [
@@ -470,6 +539,7 @@ const start = () => {
         list.push({ heading: `${key} ${text.keys[key]}` }, ...lcd.wrap(effect, 88));
       }
       for (const key of ['0', '#']) list.push({ heading: `${key} ${text.keys[key]}` });
+      for (const { title } of Object.values(text.boosts)) list.push(...lcd.wrap(title, 88));
       page = Math.floor((metrics().foot + 1) / metrics().line);
       last = list.length - page;
     };
@@ -480,6 +550,7 @@ const start = () => {
       paint();
     };
     return {
+      open: true,
       relayout() {
         layout();
         at = Math.min(at, last);
@@ -512,6 +583,7 @@ const start = () => {
 
   // --- The end ---
   const ending = () => {
+    building = false;
     const kind = game.over;
     const seconds = Math.round((Date.now() - startedAt) / 1000);
     const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -622,9 +694,7 @@ const start = () => {
         const muted = sound.toggleMute();
         if (!muted) sound.key(key);
         say(muted ? text.screen.soundOff : text.screen.soundOn);
-        toastUntil = Date.now() + 1100;
-        paint();
-        setTimeout(paint, 1150);
+        toast(() => (sound.muted ? text.screen.soundOff : text.screen.soundOn));
         return;
       }
       if (screen.name !== 'snake') sound.key(key);
@@ -643,6 +713,7 @@ const start = () => {
     }
     text = VCP.text;
     dressDesk();
+    dressBoosts();
     keysOnPhone.label();
     screen?.relayout?.();
     screen && paint();
@@ -653,7 +724,7 @@ const start = () => {
   VCP.createLanguageMenu({ root: $('language'), onPick: setLanguage });
 
   // Read-only view for tests.
-  VCP.inspect = () => ({ screen: screen.name, game: game && { ...game }, snake: screen.snake?.state(), ringing: sound.ringing, muted: sound.muted, language: i18n.current.code });
+  VCP.inspect = () => ({ screen: screen.name, game: game && { ...game }, snake: screen.snake?.state(), ringing: sound.ringing, muted: sound.muted, language: i18n.current.code, building });
 };
 
 VCP.i18n

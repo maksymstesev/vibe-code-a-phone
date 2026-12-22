@@ -9,6 +9,7 @@ VCP.locales.pt = {
     note: 'Este teclado se aposentou. Clique no telefone.',
     sheetTitle: 'Como vencer',
     sheetGoal: 'Leve o app a 100% com até 3 bugs e aperte 9. Você perde com 10 bugs ou com a bateria vazia.',
+    sheetBoosts: 'Uma vez por rodada: a caneca dá 3 pedidos grátis; o disquete dobra avanço e custo em 3. Abaixo de meia bateria, 3 avanços seguidos sem bug novo recarregam tudo.',
     sheetFoot: 'A tecla larga com a linha azul inicia e confirma. C volta.',
     wordmark: 'vibe 3310',
     language: 'Idioma',
@@ -200,6 +201,23 @@ VCP.locales.pt = {
       'A IA saiu do chat e levou seu app.',
     ] },
     stats: 'Prompts: {n}, {time}',
+  },
+  boosts: {
+    coffee: { title: 'Café: os próximos 3 pedidos são grátis', short: '3 grátis', lines: [
+      'Café! Para quem? Eu não tenho boca. Os próximos 3 são grátis.',
+      'Já sinto o gosto do prazo. Os próximos 3 são grátis.',
+      'Produtividade: +300%. Fonte: o café. Os próximos 3 são grátis.',
+    ] },
+    model: { title: 'Modelo maior: o dobro do avanço e do custo em 3 pedidos', short: 'x2 em 3', lines: [
+      'Agora sou maior. Mesmos erros, palavras mais longas.',
+      'Modelo maior carregado. Já olha o antigo de cima.',
+      'Agora com mais parâmetros. Ninguém sabe para que servem.',
+    ] },
+    charge: { title: 'Sequência limpa: 3 avanços seguidos sem bug novo recarregam a bateria baixa', lines: [
+      'Três avanços limpos! A bateria está cheia. Eu também.',
+      'Três vezes sem bug novo! Até a bateria aplaudiu. Cheia!',
+      'Sequência limpa! Achei um carregador no código. Bateria cheia.',
+    ] },
   },
   snake: { title: 'SaaS Snake', steer: '2 sobe, 8 desce\n4 esq., 6 dir.', over: 'FUGIRAM', score: 'Usuários: {n}', best: 'Recorde: {n}' },
 };

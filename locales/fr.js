@@ -9,6 +9,7 @@ VCP.locales.fr = {
     note: 'Ce clavier est à la retraite. Clique sur le téléphone.',
     sheetTitle: 'Comment gagner',
     sheetGoal: "Amène l'appli à 100% avec 3 bugs au plus, puis appuie sur 9. Tu perds à 10 bugs ou batterie vide.",
+    sheetBoosts: 'Une fois par partie : la tasse offre 3 requêtes, la disquette double progrès et coût pour 3. Sous la moitié de batterie, 3 avancées sans nouveau bug la rechargent.',
     sheetFoot: 'La touche large au trait bleu lance et confirme. C revient en arrière.',
     wordmark: 'vibe 3310',
     language: 'Langue',
@@ -200,6 +201,23 @@ VCP.locales.fr = {
       "L'IA a quitté le chat, avec ton appli.",
     ] },
     stats: 'Prompts : {n}, {time}',
+  },
+  boosts: {
+    coffee: { title: 'Café : les 3 prochaines requêtes sont gratuites', short: '3 gratuites', lines: [
+      "Du café ! Pour qui ? Je n'ai pas de bouche. 3 requêtes gratuites.",
+      'Je sens déjà la date limite. 3 requêtes gratuites.',
+      'Productivité : +300%. Source : le café. 3 requêtes gratuites.',
+    ] },
+    model: { title: 'Plus gros modèle : progrès doublé et coût doublé pour 3 requêtes', short: 'x2 pour 3', lines: [
+      'Je suis plus gros. Mêmes erreurs, mots plus longs.',
+      "Gros modèle chargé. Il prend déjà l'ancien de haut.",
+      'Encore plus de paramètres. Personne ne sait à quoi ils servent.',
+    ] },
+    charge: { title: 'Série propre : 3 avancées sans nouveau bug rechargent une batterie faible', lines: [
+      'Trois avancées propres ! La batterie est pleine. Moi aussi.',
+      'Trois fois sans nouveau bug ! Même la batterie applaudit. Pleine !',
+      'Série propre ! Il y avait un chargeur dans le code. Batterie pleine.',
+    ] },
   },
   snake: { title: 'SaaS Snake', steer: '2 haut, 8 bas\n4 gauche, 6 droite', over: 'TOUS PARTIS', score: 'Clients : {n}', best: 'Record : {n}' },
 };

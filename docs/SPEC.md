@@ -65,6 +65,11 @@ Number keys show the digit and its command, not the alphabet.
 - Shipping too early is rejected with a joke and costs some limit.
 - Two calls come in during a round. Answering brings more usage limit or progress, at a price; rejecting adds a bug. A call never ends the round by itself.
 - "Explain yourself" makes the next "Fix it" stronger and safe. "Fix it" can otherwise backfire.
+- **Boosts.** Each works once per round, only while the app is being built, and only one runs at a time. Otherwise the mug or disk just shakes.
+  - Coffee: click the mug. The next 3 requests are free, then the mug is empty.
+  - Bigger model: click the floppy disk. The next 3 requests bring double progress and cost double.
+  - Clean streak: with half the battery or less, 3 building requests (keys 1, 2, 3, 8) in a row without a new bug refill it to 100%. A new bug resets the streak.
+  - On small screens the mug and disk are buttons in the bottom left corner.
 - All numbers are at the top of `js/game.js`.
 - A round lasts about 3 to 5 minutes.
 - After a win or loss, the player can restart and everything resets.

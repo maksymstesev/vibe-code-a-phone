@@ -27,6 +27,13 @@ VCP.rules = {
     demo: { progress: 5, bugs: 2 },
   },
   rejectedCall: { bugs: 1 },
+  // Boosts. Each works once per round, and only one can run at a time.
+  boosts: {
+    coffee: { requests: 3, cost: 0, progress: 1 }, // free requests; then the mug is empty
+    model: { requests: 3, cost: 2, progress: 2 },  // twice the progress for twice the cost
+  },
+  // Building requests in a row without a new bug that refill the battery, once it is this low.
+  streak: { builds: 3, below: 50 },
 };
 
 VCP.createGame = (random = Math.random) => {
@@ -34,7 +41,7 @@ VCP.createGame = (random = Math.random) => {
   const int = ([a, b]) => a + Math.floor(random() * (b - a + 1));
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-  const g = { ...R.start, requests: 0, over: null };
+  const g = { ...R.start, requests: 0, over: null, boost: null, streak: 0, used: {} };
   let undo = null;      // progress and bugs before the last change
   let insight = false;  // the last request was "Explain yourself"
   const callAt = R.callsAfter.map(int);
@@ -52,12 +59,22 @@ VCP.createGame = (random = Math.random) => {
 
   g.canShip = () => g.progress >= R.shipAt && g.bugs <= R.shipBugs;
 
+  // Starts a boost. Returns false if it is used up, or another one is still running.
+  g.useBoost = (kind) => {
+    if (g.over || g.boost || g.used[kind]) return false;
+    g.used[kind] = true;
+    g.boost = { kind, left: R.boosts[kind].requests };
+    return true;
+  };
+
   // Sends request 1 to 9. The outcome name picks the group of jokes.
   g.request = (key) => {
     const rule = R.actions[key];
     let outcome = 'ok';
-    let delta = { limit: -rule.cost };
+    const boost = g.boost ? R.boosts[g.boost.kind] : { cost: 1, progress: 1 };
+    let delta = { limit: -rule.cost * boost.cost || 0 };
     g.requests++;
+    if (g.boost && --g.boost.left === 0) g.boost = null;
 
     if (key === '9') {
       if (g.canShip()) {
@@ -79,15 +96,24 @@ VCP.createGame = (random = Math.random) => {
       } else delta.bugs = int(rule.bugs) - (insight ? R.insight : 0);
     } else {
       delta.progress = int(rule.progress);
+      if (delta.progress > 0) delta.progress *= boost.progress;
       delta.bugs = int(rule.bugs);
     }
 
     if (key !== '6' && (delta.progress || delta.bugs)) undo = { progress: g.progress, bugs: g.bugs };
     insight = key === '7';
     delta = change(delta);
+    if (delta.bugs > 0 && key !== '6') g.streak = 0;
+    else if ('1238'.includes(key)) g.streak++;
+    const charged = !g.used.charge && g.streak >= R.streak.builds && g.limit <= R.streak.below;
+    if (charged) {
+      g.used.charge = true;
+      g.streak = 0;
+      g.limit = 100;
+    }
     if (g.bugs >= R.maxBugs) g.over = 'bugs';
     else if (g.limit <= 0) g.over = 'limit';
-    return { outcome, delta };
+    return { outcome, delta, charged };
   };
 
   // Which call is waiting, or null. Each one is offered once.
@@ -99,7 +125,9 @@ VCP.createGame = (random = Math.random) => {
   // A call can hurt, but it never ends the round by itself.
   g.endCall = (kind, answered) => {
     undo = null;
-    return change(answered ? R.calls[kind] : R.rejectedCall, R.maxBugs - 1);
+    const delta = change(answered ? R.calls[kind] : R.rejectedCall, R.maxBugs - 1);
+    if (delta.bugs > 0) g.streak = 0;
+    return delta;
   };
 
   return g;
