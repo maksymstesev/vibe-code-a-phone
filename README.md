@@ -21,6 +21,10 @@ Open `index.html` in a browser. There is no build step, server or sign-up.
 | `css/style.css` | The handset and the computer and phone layouts |
 | `docs/` | Specification and plan |
 
+## Publishing
+
+GitHub Pages publishes every push. Run `python3 tools/stamp.py` first, so browsers do not mix old and new files.
+
 ## Languages
 
 English, Chinese (Simplified), Hindi, Spanish, Modern Standard Arabic, French, Portuguese (Brazil), Ukrainian and Russian. To add one, copy `locales/en.js`, translate it and add a line in `js/i18n.js`. After changing the Chinese text, run `tools/build-fonts.py`.

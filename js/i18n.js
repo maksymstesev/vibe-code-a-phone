@@ -20,13 +20,15 @@ window.VCP = window.VCP || {};
 
 VCP.i18n = (() => {
   const STORE = 'vibe-code-o-phone.language';
+  // The page links its files as name.js?v=version; language files use the same version.
+  const version = new URL(document.currentScript.src || location.href).search;
   const find = (code) => VCP.languages.find((l) => l.code === code);
 
   const loadScript = (code) =>
     new Promise((resolve, reject) => {
       if (VCP.locales[code]) return resolve();
       const script = document.createElement('script');
-      script.src = `locales/${code}.js`;
+      script.src = `locales/${code}.js${version.startsWith('?v=') ? version : ''}`;
       script.onload = resolve;
       script.onerror = () => reject(new Error(`Could not load ${code}`));
       document.head.append(script);
