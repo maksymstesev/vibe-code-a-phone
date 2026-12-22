@@ -145,7 +145,7 @@
     lcd.clear();
     screen.draw();
     if (Date.now() < toastUntil) {
-      lcd.rect(0, FOOT - 2, 96, 9);
+      lcd.rect(0, FOOT - 2, 96, 10);
       lcd.text(sound.muted ? text.screen.soundOff : text.screen.soundOn, 48, FOOT - 1, { bold: true, align: 'center', on: 0 });
     }
     lcd.flush();
