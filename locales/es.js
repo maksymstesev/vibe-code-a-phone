@@ -16,7 +16,7 @@ VCP.locales.es = {
   keys: {
     navi: 'Iniciar o confirmar', c: 'Atrás', up: 'Subir', down: 'Bajar',
     1: 'Hazlo', 2: 'Ponlo bonito', 3: 'Y otra cosa', 4: 'Eso no', 5: 'Arréglalo',
-    6: 'Deshaz', 7: 'Explícate', 8: 'SUELTA EL ENJAMBRE', 9: 'Lánzala', 0: 'Ver estado', '*': 'Ayuda', '#': 'Silencio',
+    6: 'Deshaz', 7: 'Explícate', 8: 'SWARM IT', 9: 'Lánzala', 0: 'Ver estado', '*': 'Ayuda', '#': 'Silencio',
   },
   effects: {
     1: 'Construye algo de app',

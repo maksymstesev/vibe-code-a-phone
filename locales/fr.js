@@ -16,7 +16,7 @@ VCP.locales.fr = {
   keys: {
     navi: 'Lancer ou confirmer', c: 'Retour', up: 'Monter', down: 'Descendre',
     1: 'Fais-le', 2: 'Rends ça joli', 3: 'Encore un truc', 4: 'Pas ça', 5: 'Répare',
-    6: 'Annule', 7: 'Explique', 8: "LÂCHE L'ESSAIM", 9: 'Mets en prod', 0: 'Voir état', '*': 'Aide', '#': 'Muet',
+    6: 'Annule', 7: 'Explique', 8: 'SWARM IT', 9: 'Mets en prod', 0: 'Voir état', '*': 'Aide', '#': 'Muet',
   },
   effects: {
     1: "Construit un peu d'appli",

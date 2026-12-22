@@ -10,7 +10,7 @@ Items marked **(proposed)** were suggested by Claude and are not yet confirmed. 
 - Nokia 3310 as the prototype. The drawing is original, with no Nokia logo and no Nokia signature tune.
 - Key beeps, ringtone and vibration.
 - Hidden Snake game (easter egg).
-- Nine languages: English, Chinese (Simplified), Hindi, Spanish, Modern Standard Arabic, French, Portuguese (Brazil), Ukrainian, Russian. A globe button in the bottom right corner switches between them, also during a round. The first visit follows the browser's language; the choice is remembered. The names "Vibe-code-o-phone" and "vibe 3310" stay the same everywhere.
+- Nine languages: English, Chinese (Simplified), Hindi, Spanish, Modern Standard Arabic, French, Portuguese (Brazil), Ukrainian, Russian. A globe button in the bottom right corner switches between them, also during a round. The first visit follows the browser's language; the choice is remembered. The names "Vibe-code-o-phone" and "vibe 3310" and the key "SWARM IT" stay the same everywhere.
 - Jokes are about AI and vibe coding.
 - No sign-ups, no paid services, no deadline.
 - Not in scope for now: real AI, keyboard controls.

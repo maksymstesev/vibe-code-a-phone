@@ -16,7 +16,7 @@ VCP.locales.pt = {
   keys: {
     navi: 'Iniciar ou confirmar', c: 'Voltar', up: 'Subir', down: 'Descer',
     1: 'Faz aí', 2: 'Deixa bonito', 3: 'Só mais uma', 4: 'Isso não', 5: 'Conserta',
-    6: 'Desfaz', 7: 'Explica', 8: 'SOLTA O ENXAME', 9: 'Manda pra prod', 0: 'Ver status', '*': 'Ajuda', '#': 'Mudo',
+    6: 'Desfaz', 7: 'Explica', 8: 'SWARM IT', 9: 'Manda pra prod', 0: 'Ver status', '*': 'Ajuda', '#': 'Mudo',
   },
   effects: {
     1: 'Constrói um pouco do app',
