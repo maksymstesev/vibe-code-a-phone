@@ -94,6 +94,44 @@ VCP.sound = (() => {
     tune(name) {
       if (ctx) play(TUNES[name], 0.075, 0.05);
     },
+    // An old mechanical keyboard: a sharp click and a low knock per key, in a human rhythm.
+    typing() {
+      if (!ctx) return;
+      const noise = ctx.createBuffer(1, ctx.sampleRate * 0.03, ctx.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 6;
+      const click = (at, pitch, volume) => {
+        const source = ctx.createBufferSource();
+        const band = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        source.buffer = noise;
+        band.type = 'bandpass';
+        band.frequency.value = pitch;
+        band.Q.value = 1.4;
+        gain.gain.value = volume;
+        source.connect(band).connect(gain).connect(master);
+        source.start(at);
+      };
+      const knock = (at, pitch) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(pitch, at);
+        osc.frequency.exponentialRampToValueAtTime(pitch / 2, at + 0.03);
+        gain.gain.setValueAtTime(0.14, at);
+        gain.gain.exponentialRampToValueAtTime(0.001, at + 0.04);
+        osc.connect(gain).connect(master);
+        osc.start(at);
+        osc.stop(at + 0.05);
+      };
+      let at = ctx.currentTime + 0.03;
+      for (let i = 0; i < 13; i++) {
+        const last = i === 12; // the final key is a firm Enter
+        click(at, 2300 + Math.random() * 1500, last ? 1.3 : 0.8); // key down
+        knock(at, last ? 130 : 190 + Math.random() * 50);
+        click(at + 0.05, 3600 + Math.random() * 900, 0.35); // key up
+        at += i === 11 ? 0.2 : 0.07 + Math.random() * 0.06;
+      }
+    },
     startRing() {
       this.stopRing();
       ring = { gain: null, timer: 0, buzz: 0 };

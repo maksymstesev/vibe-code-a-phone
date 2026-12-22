@@ -6,33 +6,32 @@
 <meta name="claude:search" content="A funny browser game played on a chunky phone from the year 2000. You press its keys to vibe code an app with a pretend AI. The phone lies on a coral desk with a retired keyboard and a coffee mug; on a mobile screen the handset fills the view. Also: retro phone toy, vibe coding joke game.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ff7a63">
-<link rel="stylesheet" href="css/style.css?v=fdbe0600">
+<link rel="stylesheet" href="css/style.css?v=be3f0001">
 </head>
 <body>
 
-<!-- Things lying on the desk. Computer view only. -->
-<div class="props" aria-hidden="true">
-  <svg class="keyboard" viewBox="0 0 620 250">
-    <defs>
-      <pattern id="caps" width="40" height="40" patternUnits="userSpaceOnUse">
-        <rect x="2" y="3" width="36" height="36" rx="6" fill="#a7b0bd"/>
-        <rect x="3" y="2" width="34" height="32" rx="5" fill="#f3f5f8"/>
-      </pattern>
-    </defs>
-    <path d="M560 20 C600 -30 640 30 600 60" stroke="#8d97a6" stroke-width="7" fill="none"/>
-    <rect x="8" y="14" width="600" height="232" rx="18" fill="#d9503c"/>
-    <rect width="600" height="232" rx="18" fill="#cfd6df"/>
-    <rect x="20" y="16" width="560" height="200" rx="6" fill="#8d97a6"/>
-    <g transform="translate(20 16)">
-      <rect width="560" height="200" fill="url(#caps)"/>
-      <rect x="120" y="160" width="280" height="40" fill="#8d97a6"/>
-      <rect x="122" y="163" width="276" height="36" rx="6" fill="#a7b0bd"/>
-      <rect x="123" y="162" width="274" height="32" rx="5" fill="#f3f5f8"/>
-    </g>
-  </svg>
-</div>
-
 <main class="desk">
+  <button type="button" class="boost keyboard" data-boost="keyboard" tabindex="-1">
+    <svg viewBox="0 0 620 250" aria-hidden="true">
+      <defs>
+        <pattern id="caps" width="40" height="40" patternUnits="userSpaceOnUse">
+          <rect x="2" y="3" width="36" height="36" rx="6" fill="#a7b0bd"/>
+          <rect x="3" y="2" width="34" height="32" rx="5" fill="#f3f5f8"/>
+        </pattern>
+      </defs>
+      <path d="M560 20 C600 -30 640 30 600 60" stroke="#8d97a6" stroke-width="7" fill="none"/>
+      <rect class="shade" x="8" y="14" width="600" height="232" rx="18"/>
+      <rect width="600" height="232" rx="18" fill="#cfd6df"/>
+      <rect x="20" y="16" width="560" height="200" rx="6" fill="#8d97a6"/>
+      <g transform="translate(20 16)">
+        <rect width="560" height="200" fill="url(#caps)"/>
+        <rect x="120" y="160" width="280" height="40" fill="#8d97a6"/>
+        <rect x="122" y="163" width="276" height="36" rx="6" fill="#a7b0bd"/>
+        <rect x="123" y="162" width="274" height="32" rx="5" fill="#f3f5f8"/>
+      </g>
+      <g class="taps" fill="#17213f" fill-opacity=".22"><rect x="103" y="58" width="34" height="32" rx="5"/><rect x="343" y="98" width="34" height="32" rx="5"/><rect x="223" y="18" width="34" height="32" rx="5"/><rect x="463" y="58" width="34" height="32" rx="5"/><rect x="183" y="138" width="34" height="32" rx="5"/><rect x="143" y="178" width="274" height="32" rx="5"/></g>
+    </svg>
+  </button>
   <header class="intro">
     <h1 id="title"></h1>
     <p class="tagline" data-text="tagline"></p>
@@ -84,11 +83,12 @@
   </button>
   <button type="button" class="boost disk" data-boost="model" tabindex="-1">
     <svg viewBox="0 0 120 120" aria-hidden="true">
-      <path class="shade" d="M16 18h92v98H16z"/>
+      <g class="floppy"><path class="shade" d="M16 18h92v98H16z"/>
       <path d="M8 14a6 6 0 0 1 6-6h78l20 20v78a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="#17213f"/>
       <path d="M32 8h50v32H32z" fill="#c3ccd8"/><path d="M62 13h12v22H62z" fill="#17213f"/>
       <path d="M22 54h76v58H22z" fill="#fff"/><path d="M22 54h76v9H22z" fill="#2f62d9"/>
-      <text x="60" y="97" text-anchor="middle">XXL</text>
+      <text x="60" y="97" text-anchor="middle">XXL</text></g>
+      <g class="dust"><circle cx="22" cy="92" r="11"/><circle cx="44" cy="100" r="7"/><circle cx="50" cy="78" r="9"/><circle cx="72" cy="88" r="6"/><circle cx="84" cy="66" r="7"/><circle cx="98" cy="74" r="4"/><circle cx="108" cy="54" r="5"/><circle cx="66" cy="62" r="4"/><circle cx="124" cy="60" r="3"/><circle cx="134" cy="42" r="4"/></g>
     </svg>
   </button>
 
@@ -108,15 +108,15 @@
   </button>
 </div>
 
-<script src="locales/en.js?v=fdbe0600"></script>
-<script src="js/i18n.js?v=fdbe0600"></script>
-<script src="js/font.js?v=fdbe0600"></script>
-<script src="js/lcd.js?v=fdbe0600"></script>
-<script src="js/game.js?v=fdbe0600"></script>
-<script src="js/sound.js?v=fdbe0600"></script>
-<script src="js/snake.js?v=fdbe0600"></script>
-<script src="js/phone.js?v=fdbe0600"></script>
-<script src="js/menu.js?v=fdbe0600"></script>
-<script src="js/main.js?v=fdbe0600"></script>
+<script src="locales/en.js?v=be3f0001"></script>
+<script src="js/i18n.js?v=be3f0001"></script>
+<script src="js/font.js?v=be3f0001"></script>
+<script src="js/lcd.js?v=be3f0001"></script>
+<script src="js/game.js?v=be3f0001"></script>
+<script src="js/sound.js?v=be3f0001"></script>
+<script src="js/snake.js?v=be3f0001"></script>
+<script src="js/phone.js?v=be3f0001"></script>
+<script src="js/menu.js?v=be3f0001"></script>
+<script src="js/main.js?v=be3f0001"></script>
 </body>
 </html>

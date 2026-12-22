@@ -27,7 +27,10 @@ VCP.rules = {
     demo: { progress: 5, bugs: 2 },
   },
   rejectedCall: { bugs: 1 },
-  // Boosts. Each works once per round, and only one can run at a time.
+  // A rare extra call: copying code from a forum. Rejecting it costs nothing.
+  forum: { chance: 0.3, after: [10, 14], minBugs: 3, good: { bugs: -3 }, bad: { bugs: 2 }, luck: 0.5 },
+  keyboard: { progress: 8 }, // the old keyboard's single perfect request
+  // Boosts that last. Each works once per round, and only one can run at a time.
   boosts: {
     coffee: { requests: 3, cost: 0, progress: 1 }, // free requests; then the mug is empty
     model: { requests: 3, cost: 2, progress: 2 },  // twice the progress for twice the cost
@@ -46,6 +49,7 @@ VCP.createGame = (random = Math.random) => {
   let insight = false;  // the last request was "Explain yourself"
   const callAt = R.callsAfter.map(int);
   const kinds = Object.keys(R.calls);
+  let forumAt = random() < R.forum.chance ? int(R.forum.after) : Infinity;
   let nextKind = Math.floor(random() * kinds.length);
 
   // Applies a change and returns what really changed after clamping.
@@ -61,7 +65,14 @@ VCP.createGame = (random = Math.random) => {
 
   // Starts a boost. Returns false if it is used up, or another one is still running.
   g.useBoost = (kind) => {
-    if (g.over || g.boost || g.used[kind]) return false;
+    if (g.over || g.used[kind]) return false;
+    if (kind === 'keyboard') { // works at once, so it may join a running boost
+      g.used.keyboard = true;
+      const { progress } = change(R.keyboard);
+      if (undo) undo.progress = Math.min(100, undo.progress + progress); // Revert does not take it away
+      return true;
+    }
+    if (g.boost) return false;
     g.used[kind] = true;
     g.boost = { kind, left: R.boosts[kind].requests };
     return true;
@@ -119,13 +130,24 @@ VCP.createGame = (random = Math.random) => {
 
   // Which call is waiting, or null. Each one is offered once.
   g.takeCall = () => {
-    if (g.over || !callAt.length || g.requests < callAt[0]) return null;
+    if (g.over) return null;
+    if (g.requests >= forumAt && g.bugs >= R.forum.minBugs) {
+      forumAt = Infinity;
+      return 'forum';
+    }
+    if (!callAt.length || g.requests < callAt[0]) return null;
     callAt.shift();
     return kinds[nextKind++ % kinds.length];
   };
   // A call can hurt, but it never ends the round by itself.
   g.endCall = (kind, answered) => {
     undo = null;
+    if (kind === 'forum') {
+      const good = random() < R.forum.luck;
+      const delta = answered ? change(good ? R.forum.good : R.forum.bad, R.maxBugs - 1) : change({});
+      if (delta.bugs > 0) g.streak = 0;
+      return { ...delta, failed: answered && !good };
+    }
     const delta = change(answered ? R.calls[kind] : R.rejectedCall, R.maxBugs - 1);
     if (delta.bugs > 0) g.streak = 0;
     return delta;

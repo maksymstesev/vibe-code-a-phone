@@ -73,6 +73,13 @@ run(async () => {
   peak = await listen(900);
   check('answering stops the ringtone', peak < 0.001 && !(await t.see()).ringing, peak.toFixed(4));
   check('the shake stops too', await t.page.evaluate(() => !document.querySelector('#phone').classList.contains('ringing')));
+  await t.press('1');
+  for (let i = 0; i < 30 && (await t.see()).screen !== 'reply'; i++) await t.wait(300);
+  await t.wait(700);
+  await t.page.locator('[data-boost="keyboard"]').click();
+  peak = await listen(900);
+  check('the old keyboard clicks', peak > loud, peak.toFixed(3));
+  await t.wait(1500);
   check('no page errors', !t.errors.length, t.errors.join());
   await t.browser.close();
 });

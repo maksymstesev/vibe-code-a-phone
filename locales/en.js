@@ -12,7 +12,7 @@ VCP.locales.en = {
     note: 'This keyboard is retired. Click the phone instead.',
     sheetTitle: 'How to win',
     sheetGoal: 'Get the app to 100% with 3 bugs or fewer, then press 9. You lose at 10 bugs or when the battery is empty.',
-    sheetBoosts: 'Once per round: the mug makes 3 requests free, the disk doubles progress and cost for 3. Below half battery, 3 builds in a row with no new bug recharge it.',
+    sheetBoosts: 'Once per round: the mug makes 3 requests free, the disk doubles progress and cost for 3, the old keyboard adds 8%. Below half battery, 3 builds in a row with no new bug recharge it.',
     sheetFoot: 'The wide key with the blue line starts and confirms. C goes back.',
     wordmark: 'vibe 3310',
     language: 'Language',
@@ -257,6 +257,13 @@ VCP.locales.en = {
       from: 'Investor',
       answered: 'Demo in five minutes? You built a lot very fast. Some of it is real.',
     },
+    // Rare: a stranger offers code to copy. It helps or hurts, half and half.
+    forum: {
+      from: 'Forum guy',
+      answered: 'Copy my answer from 2009. It has 3 votes. Wow, 3 bugs are gone!',
+      failed: 'Copy my answer from 2009. Oh. That was the question. 2 new bugs!',
+      rejected: 'You hung up. The forum closed your call as a duplicate.',
+    },
     rejected: [
       'You rejected the call. They left a voicemail and a bug report.',
       'Call rejected. They opened the app instead and found a bug.',
@@ -302,6 +309,11 @@ VCP.locales.en = {
       'I am bigger now. Same mistakes, longer words.',
       'Bigger model loaded. It already looks down on the old me.',
       'Now with more parameters. Nobody knows what they do.',
+    ] },
+    keyboard: { title: 'Old keyboard: one perfect request, +8% progress', lines: [
+      'The old keyboard typed one perfect prompt. Then it retired.',
+      'Click, clack, done. Real keys! I got emotional.',
+      'It wrote better code than me. Good thing it quit.',
     ] },
     charge: { title: 'Clean streak: 3 builds in a row with no new bug recharge a low battery', lines: [
       'Three clean builds in a row! The battery is full. So am I.',

@@ -18,11 +18,16 @@ const sizes = [[1000, 700], [1000, 1000], [1100, 800], [1280, 620], [1280, 720],
       await p.waitForTimeout(60);
       const found = await p.evaluate(() => {
         const out = [];
+        const sticky = document.querySelector('.note'); // measured where it lands after the keyboard boost
+        sticky.style.transition = 'none';
+        sticky.classList.add('stuck');
         const box = (s) => document.querySelector(s).getBoundingClientRect();
         const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
         const [note, mug, handle, disk, phone] = ['.sheet', '.boost.mug', '.cup > path', '.boost.disk', '.phone'].map(box);
         if (hit(note, handle)) out.push('note covers handle');
         if (hit(note, mug)) out.push('note under mug ' + Math.round(mug.bottom - note.top));
+        const board = box('.boost.keyboard');
+        if (Math.min(board.right, innerWidth) - Math.max(board.left, 0) < board.width * 0.5) out.push('keyboard off the page');
         if (hit(handle, phone)) out.push('handle on phone');
         if (hit(disk, phone) || hit(disk, box('.intro')) || hit(disk, box('.note'))) out.push('disk overlaps');
         for (const x of [disk.left, (disk.left + disk.right) / 2, disk.right]) {

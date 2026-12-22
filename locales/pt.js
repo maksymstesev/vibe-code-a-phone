@@ -9,7 +9,7 @@ VCP.locales.pt = {
     note: 'Este teclado se aposentou. Clique no telefone.',
     sheetTitle: 'Como vencer',
     sheetGoal: 'Leve o app a 100% com até 3 bugs e aperte 9. Você perde com 10 bugs ou com a bateria vazia.',
-    sheetBoosts: 'Uma vez por rodada: a caneca dá 3 pedidos grátis; o disquete dobra avanço e custo em 3. Abaixo de meia bateria, 3 avanços seguidos sem bug novo recarregam tudo.',
+    sheetBoosts: 'Uma vez por rodada: a caneca dá 3 pedidos grátis, o disquete dobra avanço e custo em 3, o teclado velho soma 8%. Abaixo de meia bateria, 3 avanços seguidos sem bug novo recarregam tudo.',
     sheetFoot: 'A tecla larga com a linha azul inicia e confirma. C volta.',
     wordmark: 'vibe 3310',
     language: 'Idioma',
@@ -179,6 +179,12 @@ VCP.locales.pt = {
     scope: { from: 'Cliente', answered: 'Mudança pequena! Tem que ser um jogo também. E um banco. Comprei mais IA.' },
     budget: { from: 'A chefe', answered: 'Adoro IA! Tome mais verba. Ah, meu sobrinho subiu um código.' },
     demo: { from: 'Investidor', answered: 'Demo em cinco minutos? Você fez muita coisa bem rápido. Parte é real.' },
+    forum: {
+      from: 'Cara do fórum',
+      answered: 'Copie minha resposta de 2009. Tem 3 votos. Uau, 3 bugs a menos!',
+      failed: 'Copie minha resposta de 2009. Ih. Essa era a pergunta. 2 bugs a mais!',
+      rejected: 'Você desligou. O fórum fechou sua chamada como duplicada.',
+    },
     rejected: [
       'Chamada recusada. Deixaram um recado e um bug.',
       'Chamada recusada. Abriram o app e acharam um bug.',
@@ -212,6 +218,11 @@ VCP.locales.pt = {
       'Agora sou maior. Mesmos erros, palavras mais longas.',
       'Modelo maior carregado. Já olha o antigo de cima.',
       'Agora com mais parâmetros. Ninguém sabe para que servem.',
+    ] },
+    keyboard: { title: 'Teclado velho: um pedido perfeito, +8% de avanço', lines: [
+      'O teclado velho digitou um prompt perfeito. E se aposentou.',
+      'Clique, claque, pronto. Teclas de verdade! Me emocionei.',
+      'Escreveu código melhor que o meu. Ainda bem que parou.',
     ] },
     charge: { title: 'Sequência limpa: 3 avanços seguidos sem bug novo recarregam a bateria baixa', lines: [
       'Três avanços limpos! A bateria está cheia. Eu também.',

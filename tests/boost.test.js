@@ -1,4 +1,4 @@
-// The mug, the disk and the clean streak. Run on a computer view, or with "touch" on a phone view.
+// The mug, the disk, the old keyboard and the clean streak. Run on a computer view, or with "touch" on a phone view.
 const { open, check, run } = require('./helpers');
 run(async () => {
   const touch = process.argv[2] === 'touch';
@@ -33,7 +33,13 @@ run(async () => {
     for (let i = 0; i < 3; i++) { await t.wait(6000); await t.press('navi'); }
   };
 
-  let r = await click('coffee');
+  const look = () => t.page.evaluate(() => {
+    const seen = (s) => getComputedStyle(document.querySelector(s));
+    return { note: seen('.note').display !== 'none' && seen('.note').visibility === 'visible', floppy: +seen('.disk .floppy').opacity, dust: seen('.disk .dust').visibility === 'visible' };
+  });
+  let r = await click('keyboard');
+  check('start screen: the keyboard only shakes, no note', r.wobble && !r.spent && !(await look()).note);
+  r = await click('coffee');
   check('start screen: the cup only shakes', r.wobble && !r.spent && !(await t.see()).game);
   await t.press('navi'); await t.wait(1000);
   r = await click('coffee');
@@ -54,8 +60,25 @@ run(async () => {
   check('the next request costs again', (await ask('1')).limit === -2);
 
   r = await click('model'); await t.wait(3000); await t.shot('model-' + (touch ? 'm' : 'd'));
+  await t.page.waitForTimeout(900);
+  let v = await look();
+  check('the used disk is gone, dust remains', v.floppy === 0 && v.dust);
   const big = [await ask('1'), await ask('1')];
+  check('dust stays while it runs', (await look()).dust);
   check('bigger model: double progress, double cost', r.spent && big.every((d) => d.limit === -4 && d.progress === 6), JSON.stringify(big));
+
+  await ask('1');
+  await t.page.waitForTimeout(1200);
+  v = await look();
+  check('dust is gone after 3 requests', !v.dust && v.floppy === 0 && !(await t.see()).game.boost);
+
+  const before = (await t.see()).game;
+  r = await click('keyboard'); await t.page.waitForTimeout(2000); await t.wait(3000); await t.shot('keyboard-' + (touch ? 'm' : 'd'));
+  g = (await t.see()).game;
+  check('keyboard: +8% at no cost', r.spent && g.progress === before.progress + 8 && g.limit === before.limit && g.bugs === before.bugs);
+  check('the note appears after it', (await look()).note === !touch);
+  r = await click('keyboard');
+  check('it works only once', r.wobble && (await t.see()).game.progress === g.progress);
 
   // Drain the battery with early launches. The streak is ready, but only building may recharge.
   for (let i = 0; i < 30 && (await t.see()).game.limit > 48; i++) await ask('9');
@@ -70,7 +93,7 @@ run(async () => {
   check('only once per round', (await t.see()).game.limit < 50);
 
   await t.press('c'); await t.wait(100); await t.press('navi'); await t.wait(100);
-  check('leaving the round fills the mug again', (await t.page.locator('.boost.spent').count()) === 0);
+  check('leaving the round resets the desk', (await t.page.locator('.boost.spent').count()) === 0 && !(await look()).note);
   await t.page.evaluate(() => (window.fixed = undefined));
   await newRound(); await t.press('1');
   check('a boost during thinking keeps the request', (await click('coffee')).spent && (await t.see()).screen === 'thinking');

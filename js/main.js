@@ -374,6 +374,7 @@ const start = () => {
         });
         after((key === '8' ? 3400 : 2300) + Math.random() * 900, () => {
           const result = game.request(key);
+          dressBoosts(); // a boost may have just ended
           const call = game.takeCall();
           const show = () => go(reply(key, result));
           if (call) go(ringing(call, show));
@@ -390,7 +391,7 @@ const start = () => {
     };
   };
 
-  const deltaLabel = ({ progress, bugs, limit }, withLimit = false) => {
+  const deltaLabel = ({ progress = 0, bugs = 0, limit = 0 }, withLimit = false) => {
     const sign = (n) => (n > 0 ? '+' : '') + n;
     const parts = [];
     if (progress) parts.push(number(`${sign(progress)}%`));
@@ -430,20 +431,25 @@ const start = () => {
     return build(instant);
   };
 
-  // --- Boosts: the mug and the disk on the desk ---
+  // --- Boosts: the mug, the disk and the old keyboard on the desk ---
   const boostButtons = [...document.querySelectorAll('.boost')];
   const dressBoosts = () => {
     for (const el of boostButtons) {
-      const { title } = text.boosts[el.dataset.boost];
+      const kind = el.dataset.boost;
+      const { title } = text.boosts[kind];
       el.title = title;
       el.setAttribute('aria-label', title);
-      el.classList.toggle('spent', !!game?.used[el.dataset.boost]);
+      el.classList.toggle('spent', !!game?.used[kind]);
+      el.classList.toggle('running', game?.boost?.kind === kind);
     }
+    // The retirement note is stuck on only after the keyboard has done its last job.
+    document.querySelector('.note').classList.toggle('stuck', !!game?.used.keyboard);
   };
+  const boostLabel = (kind) => (kind === 'keyboard' ? deltaLabel(VCP.rules.keyboard) : text.boosts[kind].short);
   const boostMessage = (kind) => {
     const index = deal(kind, text.boosts[kind].lines);
     const page = reader(() => text.boosts[kind].lines[index], {
-      label: () => text.boosts[kind].short,
+      label: () => boostLabel(kind),
       onNext: () => go(resume()),
       press: (key) => (key === 'c' ? go(resume()) : play(key)),
     });
@@ -462,15 +468,18 @@ const start = () => {
       return;
     }
     dressBoosts();
-    sound.tune('boost');
+    if (kind === 'keyboard') {
+      el.classList.add('typing');
+      sound.typing();
+    } else sound.tune('boost');
     sound.vibrate([30, 40, 60]);
     if (screen.open) go(boostMessage(kind));
-    else toast(() => text.boosts[kind].short, 1600); // the AI is thinking or the phone rings
+    else toast(() => boostLabel(kind), 1600); // the AI is thinking or the phone rings
   };
   for (const el of boostButtons) {
     el.addEventListener('mousedown', (e) => e.preventDefault()); // no focus, so no keyboard
     el.addEventListener('click', () => pressBoost(el));
-    el.addEventListener('animationend', () => el.classList.remove('wobble'));
+    el.addEventListener('animationend', () => el.classList.remove('wobble', 'typing'));
   }
 
   // --- Incoming call ---
@@ -480,7 +489,12 @@ const start = () => {
     const end = (accepted) => {
       const delta = game.endCall(kind, accepted);
       const index = deal('rejected', text.calls.rejected);
-      const page = reader(() => (accepted ? text.calls[kind].answered : text.calls.rejected[index]), {
+      const words = () => {
+        const call = text.calls[kind];
+        if (accepted) return delta.failed ? call.failed : call.answered;
+        return call.rejected || text.calls.rejected[index];
+      };
+      const page = reader(words, {
         label: () => deltaLabel(delta, true),
         onNext: back,
         press: (key) => (key === 'c' || /^\d$/.test(key)) && back(),

@@ -160,7 +160,6 @@ body {
 @media (hover: hover) { .languages button:not([aria-checked=true]):hover { background: #e6ebf2; } }
 
 /* Right to left: the desk is mirrored, the phone is not. */
-[dir=rtl] .props { transform: scaleX(-1); }
 
 /* ================= Phone view: the handset is the page ================= */
 @keyframes wobble { 0%, 100% { transform: none; } 20% { transform: translateX(-5%) rotate(-9deg); } 40% { transform: translateX(5%) rotate(8deg); } 60% { transform: translateX(-4%) rotate(-6deg); } 80% { transform: translateX(3%) rotate(4deg); } }
@@ -171,15 +170,33 @@ body {
 .boost.wobble svg { animation: wobble .5s ease-in-out; }
 .mug .drained, .mug.spent .full { display: none; }
 .mug.spent .drained { display: inline; }
-.disk.spent svg { filter: grayscale(1) brightness(1.5) contrast(.7); }
+/* the used disk is gone; its dust stays while the bigger model runs */
+.disk .dust { visibility: hidden; fill: #ffe3d6; opacity: 0; transition: opacity .6s; }
+.disk .floppy { transition: transform .35s ease-in, opacity .35s; }
+.disk.spent .floppy { opacity: 0; transform: translate(70px, -45px) rotate(20deg); }
+.disk.spent { pointer-events: none; }
+.disk.running .dust { visibility: visible; opacity: .95; }
+.disk:not(.running) .dust { transition: opacity .6s, visibility 0s .6s; }
+/* the old keyboard types by itself */
+@keyframes tap { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes rattle { from { transform: translateY(-.6%); } to { transform: translateY(.6%); } }
+.keyboard .taps rect { opacity: 0; }
+.keyboard.typing svg { animation: rattle .07s linear 20 alternate; }
+.keyboard.typing .taps rect { animation: tap .2s linear 6; }
+.keyboard.typing .taps rect:nth-child(2n) { animation-delay: .07s; }
+.keyboard.typing .taps rect:nth-child(3n) { animation-delay: .13s; }
 /* small buttons in the bottom left corner, across from the language button */
 .boost { position: fixed; left: 4px; bottom: 4px; z-index: 4; width: 40px; height: 40px; border-radius: 50%; background: var(--lcd); box-shadow: 0 3px 0 var(--navy); display: grid; place-items: center; }
 .boost.disk { left: 50px; }
+.boost.disk.spent { background: none; box-shadow: none; }
+.boost.keyboard { left: 96px; }
+.boost.keyboard.spent { background: #9dabc0; }
 .boost svg { width: 26px; }
 .boost.mug svg { width: 31px; }
+.boost.keyboard svg { width: 30px; border-radius: 3px; box-shadow: 0 0 0 2px var(--navy); }
 .boost .shade { display: none; }
 
-.props, .note, .sheet { display: none; }
+.note, .sheet { display: none; }
 .intro { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .stage { height: 100vh; height: 100dvh; min-height: 480px; overflow: hidden; display: grid; place-items: center; }
 .phone { width: 100%; height: 100%; }
@@ -252,11 +269,16 @@ body {
     background: #e3ef6f; rotate: -5deg; box-shadow: 5px 8px 0 rgba(23, 33, 63, .28);
     font: 600 clamp(16px, 2.5vh, 20px)/1.25 Shantell Sans, var(--ui);
   }
-  .props { display: block; position: fixed; inset: 0; overflow: hidden; }
   .desk { position: relative; }
-  .keyboard { position: absolute; left: -9vh; bottom: -5vh; height: 31vh; rotate: -8deg; transform-origin: 0 100%; }
   .boost { border-radius: 0; background: none; box-shadow: none; display: block; bottom: auto; }
-  .boost svg, .boost.mug svg { width: 100%; }
+  .boost svg, .boost.mug svg, .boost.keyboard svg { width: 100%; box-shadow: none; }
+  .boost.disk.spent, .boost.keyboard.spent { background: none; }
+  .boost.keyboard { z-index: 0; left: -9vh; bottom: -5vh; width: 77vh; height: 31vh; rotate: -8deg; transform-origin: 0 100%; }
+  [dir=rtl] .boost.keyboard { left: auto; right: -9vh; rotate: 8deg; transform-origin: 100% 100%; }
+  [dir=rtl] .boost.keyboard svg { scale: -1 1; }
+  .note { visibility: hidden; opacity: 0; pointer-events: none; }
+  .note.stuck { visibility: visible; opacity: 1; transition: opacity .01s 1.5s, visibility 0s 1.5s, transform .22s 1.5s cubic-bezier(.3, 1.6, .5, 1); }
+  .note:not(.stuck) { transform: translateY(-3vh) scale(1.25) rotate(6deg); }
   .boost .shade { display: inline; }
   .boost.mug { --size: min(31vh, 21vw); left: auto; right: calc(var(--size) * -.13); top: calc(var(--size) * -.23); width: var(--size); height: var(--size); border-radius: 50%; }
   .boost.mug .cup { transform: rotate(32deg); transform-origin: 150px 150px; } /* handle to the left, clear of the note */
@@ -266,7 +288,7 @@ body {
 
 /* ================= A phone held sideways: screen left, keys right ================= */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
-  .props, .note, .sheet { display: none; }
+  .note, .sheet { display: none; }
   .intro { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .desk { display: block; height: auto; min-height: 0; padding: 0; }
   .stage { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }

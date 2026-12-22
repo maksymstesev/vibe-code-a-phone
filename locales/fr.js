@@ -9,7 +9,7 @@ VCP.locales.fr = {
     note: 'Ce clavier est à la retraite. Clique sur le téléphone.',
     sheetTitle: 'Comment gagner',
     sheetGoal: "Amène l'appli à 100% avec 3 bugs au plus, puis appuie sur 9. Tu perds à 10 bugs ou batterie vide.",
-    sheetBoosts: 'Une fois par partie : la tasse offre 3 requêtes, la disquette double progrès et coût pour 3. Sous la moitié de batterie, 3 avancées sans nouveau bug la rechargent.',
+    sheetBoosts: 'Une fois par partie : la tasse offre 3 requêtes, la disquette double progrès et coût pour 3, le vieux clavier ajoute 8%. Sous la moitié de batterie, 3 avancées sans nouveau bug la rechargent.',
     sheetFoot: 'La touche large au trait bleu lance et confirme. C revient en arrière.',
     wordmark: 'vibe 3310',
     language: 'Langue',
@@ -179,6 +179,12 @@ VCP.locales.fr = {
     scope: { from: 'Client', answered: "Petit changement ! Il faut aussi un jeu. Et une banque. Je t'ai repris de l'IA." },
     budget: { from: 'La cheffe', answered: "J'adore l'IA ! Voilà du budget. Au fait, mon neveu a poussé du code." },
     demo: { from: 'Investisseur', answered: 'Démo dans cinq minutes ? Tu as fait beaucoup, très vite. Une partie est réelle.' },
+    forum: {
+      from: 'Un type du forum',
+      answered: 'Copie ma réponse de 2009. Elle a 3 votes. Oh, 3 bugs de moins !',
+      failed: "Copie ma réponse de 2009. Ah. C'était la question. 2 bugs de plus !",
+      rejected: 'Tu as raccroché. Le forum a fermé ton appel : doublon.',
+    },
     rejected: [
       'Appel refusé. Il reste un message vocal et un bug.',
       "Appel refusé. On a ouvert l'appli et trouvé un bug.",
@@ -212,6 +218,11 @@ VCP.locales.fr = {
       'Je suis plus gros. Mêmes erreurs, mots plus longs.',
       "Gros modèle chargé. Il prend déjà l'ancien de haut.",
       'Encore plus de paramètres. Personne ne sait à quoi ils servent.',
+    ] },
+    keyboard: { title: 'Vieux clavier : une requête parfaite, +8% de progrès', lines: [
+      'Le vieux clavier a tapé un prompt parfait. Puis, la retraite.',
+      'Clic, clac, fini. De vraies touches ! Quelle émotion.',
+      'Son code est meilleur que le mien. Heureusement, il arrête.',
     ] },
     charge: { title: 'Série propre : 3 avancées sans nouveau bug rechargent une batterie faible', lines: [
       'Trois avancées propres ! La batterie est pleine. Moi aussi.',

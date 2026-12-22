@@ -50,7 +50,7 @@ Steps 1 to 5 are built and self-tested. The full version waits for your review a
 
 ### Added after step 6
 - [x] Nine languages with a switch button
-- [x] Boosts: coffee, bigger model, clean streak
+- [x] Boosts: coffee, bigger model, clean streak, old keyboard, copy from a forum (versions: see CHANGELOG.md)
 - [ ] A native speaker reads each translation
 
 ### Later (not part of this version)
