@@ -42,7 +42,7 @@ Steps 1 to 5 are built and self-tested. The full version waits for your review a
 - **Done when:** check 11 passes and no known bugs remain. Real-phone behavior still needs your test.
 
 ### Step 6. Publish and test
-- [ ] Publish as a shareable link
+- [x] Publish as a shareable link: https://maksymstesev.github.io/vibe-code-a-phone/
 - [ ] You test with the checklist sheet
 - [ ] Fix every failed item and retest
 - [ ] A friend plays one round (check 20)

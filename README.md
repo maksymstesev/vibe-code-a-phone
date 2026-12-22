@@ -2,6 +2,8 @@
 
 A small browser game: vibe code an app with a pretend AI on a chunky phone from the year 2000.
 
+**Play it:** https://maksymstesev.github.io/vibe-code-a-phone/
+
 Open `index.html` in a browser. There is no build step, server or sign-up.
 
 | File | What it holds |
