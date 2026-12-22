@@ -31,6 +31,6 @@ English, Chinese (Simplified), Hindi, Spanish, Modern Standard Arabic, French, P
 
 ## Tests
 
-Tests need Node and Playwright: `node tests/round.test.js win` (or `bugs`, `limit`), `node tests/snake.test.js`, `node tests/sound.test.js`, `node tests/text.test.js`, `node tests/language.test.js`, `node tests/boost.test.js` (or `boost.test.js touch`). Set `GAME_LANG=ru` (or another code) to play a test in that language.
+Tests need Node and Playwright: `node tests/round.test.js win` (or `bugs`, `limit`), `node tests/snake.test.js`, `node tests/sound.test.js`, `node tests/text.test.js`, `node tests/language.test.js`, `node tests/boost.test.js` (or `boost.test.js touch`), `node tests/desk.test.js`. Set `GAME_LANG=ru` (or another code) to play a test in that language.
 
 Fonts: Rubik, Shantell Sans, Noto Sans Devanagari, Noto Sans Arabic and GNU Unifont, all under the SIL Open Font License (see `fonts/`).

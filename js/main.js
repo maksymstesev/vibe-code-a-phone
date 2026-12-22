@@ -42,7 +42,22 @@ const start = () => {
     $('sheet').innerHTML = Object.entries(text.effects)
       .map(([key, effect]) => `<div><dt>${key}</dt><dd>${effect}</dd></div>`)
       .join('');
+    fitNote();
   };
+
+  // Texts differ in length, so the note shrinks its letters until it ends below the mug.
+  const fitNote = () => {
+    const note = document.querySelector('.sheet');
+    const mug = document.querySelector('.boost.mug');
+    note.style.removeProperty('--fit');
+    if (getComputedStyle(mug).display === 'grid') return; // no desk: the mug is a small button
+    for (let fit = 1; fit >= 0.7; fit -= 0.03) {
+      note.style.setProperty('--fit', fit.toFixed(2));
+      if (note.getBoundingClientRect().top >= mug.getBoundingClientRect().bottom + 4) return;
+    }
+  };
+  addEventListener('resize', fitNote);
+  document.fonts.addEventListener('loadingdone', fitNote);
 
   // ---------- Drawing helpers ----------
   const lcd = VCP.createLcd($('lcd'));
