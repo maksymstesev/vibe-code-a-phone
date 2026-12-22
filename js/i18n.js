@@ -7,12 +7,12 @@ window.VCP = window.VCP || {};
   const PIXEL = { line: 9, foot: 56, top: 10 };
   VCP.languages = [
     { code: 'en', name: 'English', screen: PIXEL },
-    { code: 'zh', name: '中文', lang: 'zh-Hans', screen: { font: '"Unifont zh"', size: 16, base: 14, light: 400, bold: 400, line: 9, foot: 55, top: 10 } },
+    { code: 'zh', name: '中文（简体）', lang: 'zh-Hans', screen: { font: '"Unifont zh"', size: 16, base: 14, light: 400, bold: 400, line: 9, foot: 55, top: 10 } },
     { code: 'hi', name: 'हिन्दी', screen: { font: '"Noto Devanagari", "Rubik"', size: 16, base: 15, light: 500, bold: 700, line: 10, foot: 53, top: 11 } },
     { code: 'es', name: 'Español', screen: PIXEL },
     { code: 'ar', name: 'العربية', dir: 'rtl', screen: { font: '"Noto Arabic", "Rubik"', size: 16, base: 14, light: 500, bold: 700, line: 10, foot: 54, top: 11 } },
     { code: 'fr', name: 'Français', screen: PIXEL },
-    { code: 'pt', name: 'Português', screen: PIXEL },
+    { code: 'pt', name: 'Português (Brasil)', screen: PIXEL },
     { code: 'uk', name: 'Українська', screen: PIXEL },
     { code: 'ru', name: 'Русский', screen: PIXEL },
   ];
