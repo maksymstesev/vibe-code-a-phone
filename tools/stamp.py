@@ -7,7 +7,7 @@ import pathlib
 import re
 
 root = pathlib.Path(__file__).resolve().parent.parent
-files = sorted(p for folder in ('css', 'js', 'locales') for p in (root / folder).iterdir())
+files = sorted(p for folder in ('css', 'js', 'locales') for p in (root / folder).rglob('*') if p.is_file())
 version = hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest()[:8]
 page = root / 'index.html'
 html = page.read_text(encoding='utf-8')

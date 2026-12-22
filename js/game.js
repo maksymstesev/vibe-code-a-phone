@@ -29,6 +29,26 @@ VCP.rules = {
   rejectedCall: { bugs: 1 },
   // A rare extra call: copying code from a forum. Rejecting it costs nothing.
   forum: { chance: 0.3, after: [10, 14], minBugs: 3, good: { bugs: -3 }, bad: { bugs: 2 }, luck: 0.5 },
+  // Mini games. At most two per round, each kind once, with a few requests in between.
+  // The launch game (deploy) comes on top of those two.
+  minis: {
+    perRound: 2,
+    gap: 3,
+    // how likely each trigger starts its game; low for triggers that last many requests
+    chance: { squash: 0.22, rain: 0.6, zerg: 0.8, revert: 0.7, human: 0.025 },
+    squashAt: 7,   // bugs
+    rainBelow: 25, // usage limit
+    // score is 0 to 1, or the pick for merge
+    rewards: {
+      squash: (score) => ({ bugs: -Math.floor(score * 3 + 0.001) }),
+      standup: (score) => ({ limit: score ? 5 : 0 }),
+      deploy: (score) => ({ bugs: score ? 0 : 2 }),
+      merge: (pick) => ({ good: { progress: 5 }, bad: { bugs: 1 }, both: { progress: 3, bugs: 1 } })[pick],
+      human: (score) => ({ free: score ? 1 : 0 }),
+      rain: (score) => ({ limit: Math.round(score * 10) }),
+      rush: (score) => ({ bugs: -Math.round(score * 3) }),
+    },
+  },
   keyboard: { progress: 8 }, // the old keyboard's single perfect request
   // Boosts that last. Each works once per round, and only one can run at a time.
   boosts: {
@@ -44,11 +64,14 @@ VCP.createGame = (random = Math.random) => {
   const int = ([a, b]) => a + Math.floor(random() * (b - a + 1));
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-  const g = { ...R.start, requests: 0, over: null, boost: null, streak: 0, used: {} };
+  const g = { ...R.start, requests: 0, over: null, free: 0, boost: null, streak: 0, used: {} };
   let undo = null;      // progress and bugs before the last change
   let insight = false;  // the last request was "Explain yourself"
   const callAt = R.callsAfter.map(int);
   const kinds = Object.keys(R.calls);
+  let minisLeft = R.minis.perRound;
+  let miniFrom = 3; // no mini game before this request
+  const played = {};
   let forumAt = random() < R.forum.chance ? int(R.forum.after) : Infinity;
   let nextKind = Math.floor(random() * kinds.length);
 
@@ -83,7 +106,8 @@ VCP.createGame = (random = Math.random) => {
     const rule = R.actions[key];
     let outcome = 'ok';
     const boost = g.boost ? R.boosts[g.boost.kind] : { cost: 1, progress: 1 };
-    let delta = { limit: -rule.cost * boost.cost || 0 };
+    let delta = { limit: g.free ? 0 : -rule.cost * boost.cost || 0 };
+    g.free = 0;
     g.requests++;
     if (g.boost && --g.boost.left === 0) g.boost = null;
 
@@ -126,6 +150,37 @@ VCP.createGame = (random = Math.random) => {
     if (g.bugs >= R.maxBugs) g.over = 'bugs';
     else if (g.limit <= 0) g.over = 'limit';
     return { outcome, delta, charged };
+  };
+
+  // Which mini game follows this request, or null. available: the kinds that are installed.
+  g.takeMini = (key, outcome, available) => {
+    if (g.over || !minisLeft || g.requests < miniFrom) return null;
+    const can = (kind) => available.includes(kind) && !played[kind];
+    const { chance, squashAt, rainBelow } = R.minis;
+    let kind = null;
+    if (g.limit < rainBelow && can('rain') && random() < chance.rain) kind = 'rain';
+    else if (g.bugs >= squashAt && can('squash') && random() < chance.squash) kind = 'squash';
+    else if (key === '8' && random() < chance.zerg) kind = ['standup', 'rush'].sort(() => random() - 0.5).find(can) || null;
+    else if (key === '6' && outcome === 'ok' && can('merge') && random() < chance.revert) kind = 'merge';
+    else if (can('human') && random() < chance.human) kind = 'human';
+    if (kind) {
+      played[kind] = true;
+      minisLeft--;
+      miniFrom = g.requests + R.minis.gap;
+    }
+    return kind;
+  };
+  // The launch game comes before the first launch that could succeed.
+  g.needsDeploy = (available) => g.canShip() && available.includes('deploy') && !played.deploy;
+  // Applies the result. Like a call, a mini game never ends the round by itself.
+  g.endMini = (kind, score) => {
+    played[kind] = true;
+    const reward = R.minis.rewards[kind](score);
+    const delta = change(reward, R.maxBugs - 1);
+    if (reward.free) g.free = reward.free;
+    if (delta.bugs || delta.progress) undo = null;
+    if (delta.bugs > 0) g.streak = 0;
+    return { ...delta, free: reward.free || 0 };
   };
 
   // Which call is waiting, or null. Each one is offered once.

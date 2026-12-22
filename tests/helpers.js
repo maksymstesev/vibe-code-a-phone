@@ -2,7 +2,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const url = 'file://' + path.resolve(__dirname, '../index.html');
 const SHOTS = process.env.SHOTS; // folder for screenshots, optional
-exports.open = async ({ touch = false, fast = true, init } = {}) => {
+exports.open = async ({ touch = false, fast = true, init, hash = '', minis = !!hash } = {}) => {
   const browser = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
   const context = await browser.newContext(
     touch ? { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 720 } }
@@ -14,8 +14,9 @@ exports.open = async ({ touch = false, fast = true, init } = {}) => {
   if (code) await page.addInitScript((c) => localStorage.setItem('vibe-code-o-phone.language', c), code);
   if (init) await page.addInitScript(init);
   if (fast) await page.clock.install();
-  await page.goto(url);
+  await page.goto(url + hash);
   await page.waitForFunction(() => window.VCP?.inspect);
+  if (!minis) await page.evaluate(() => { VCP.minis = {}; }); // no surprises in tests about something else
   if (fast) await page.clock.pauseAt(Date.now() + 5000); // time moves only when a test says so
   const press = async (key) => {
     const box = await page.locator(`[data-key="${key}"]`).boundingBox();

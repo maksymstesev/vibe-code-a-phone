@@ -2,7 +2,7 @@
 const { open, check, run } = require('./helpers');
 run(async () => {
   const part = process.argv[2] || 'win';
-  const t = await open({ touch: true });
+  const t = await open({ touch: true, minis: true });
   const start = async () => {
     await t.press('navi');
     for (let i = 0; i < 3; i++) { await t.wait(6000); await t.press('navi'); }
@@ -11,12 +11,20 @@ run(async () => {
   const playRound = async (choose, name) => {
     let ms = 18000;
     let calls = 0;
+    let minis = 0;
     let read = true; // has the current reply been read?
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < 1500; i++) {
       const s = await t.see();
       if (s.screen === 'over' || s.screen === 'ending') break;
       let step = 500;
       if (s.screen === 'thinking') step = 500;
+      else if (s.screen === 'miniCard') { minis++; ms += 3000; await t.wait(3000); await t.press('navi'); step = 60; }
+      else if (s.screen === 'mini') {
+        step = 60;
+        if (s.kind === 'deploy' && s.mini.at > s.mini.zone + 3 && s.mini.at < s.mini.zone + 15) await t.press('navi');
+        if (s.kind === 'merge') await t.press('3');
+        if (s.kind === 'human') await t.press('navi');
+      } else if (s.screen === 'miniResult') { ms += 3000; await t.wait(3000); await t.press('navi'); }
       else if (s.screen !== 'ringing' && !read) { read = true; step = 4000; }
       else if (s.screen === 'ringing') { calls++; await t.shot('ring'); await t.press(calls % 2 ? 'navi' : 'c'); }
       else if (s.screen === 'call') { await t.shot('call' + calls); await t.press('1'); }
@@ -29,7 +37,7 @@ run(async () => {
     const end = (await t.see()).game;
     await t.wait(600); await t.shot(name + '-ending');
     await t.wait(6000); await t.shot(name + '-over');
-    return { end, calls, minutes: ms / 60000 };
+    return { end, calls, minis, minutes: ms / 60000 };
   };
   const careful = (g) => (g.progress >= 100 && g.bugs <= 3 ? '9' : g.progress >= 100 || g.bugs >= 5 ? '5' : ['1', '2', '1', '3'][Math.floor(Math.random() * 4)]);
 
@@ -48,6 +56,7 @@ run(async () => {
   check('a round can be won by shipping', r.end.over === 'win', JSON.stringify(r.end));
   check('a round takes 3 to 5 minutes', r.minutes >= 3 && r.minutes <= 5, r.minutes.toFixed(1) + ' min');
   check('calls came in', r.calls >= 1, r.calls);
+  check('the launch game came before shipping', r.minis >= 1, r.minis + ' mini games');
 
   await t.press('navi'); await t.wait(100);
   const fresh = (await t.see()).game;

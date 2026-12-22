@@ -32,12 +32,16 @@ run(async () => {
         letters: m.font ? [] : [...new Set(shown.map(([, v]) => v).join(''))].filter((c) => c !== '\n' && !VCP.font.has(c)),
         font: !m.font || loaded.includes(m.font.split(',')[0].replace(/"/g, '')),
         wide: shown.filter(([, v]) => v.split('\n').flatMap((x) => lcd.wrap(x, 94)).some((l) => lcd.measure(l) > 94)),
-        labels: shown.filter(([p, v]) => /screen\.(start|next|go|ok|again|more|prompt|quitYes|answer|reject|calling|soundO|noChange|idleName)|over.*title|snake\.title|\.short|from|snake\.(over|score|best)/.test(p) && lcd.measure(v) > 94).map(([p]) => p),
+        labels: shown.filter(([p, v]) => /screen\.(start|next|go|ok|again|more|prompt|quitYes|answer|reject|calling|soundO|noChange|idleName)|over.*title|snake\.title|\.short|from|minis\.(free|skip)|minis.*(title|ask|\.go)|snake\.(over|score|best)/.test(p) && lcd.measure(v) > 94).map(([p]) => p),
         status: ['progress', 'bugs', 'limit'].filter((k) => lcd.measure(VCP.text.screen[k]) > 66),
         thinking: shown.filter(([p, v]) => /^.thinking/.test(p) && count(v) > 2),
-        tall: shown.filter(([p, v]) => /replies|calls|intro|over.*lines|boosts.*lines/.test(p) && count(v) > body + 3).map(([p, v]) => [p, count(v)]),
+        tall: shown.filter(([p, v]) => /replies|calls|intro|over.*lines|boosts.*lines|minis.*(win|lose|Line)/.test(p) && count(v) > body + 3).map(([p, v]) => [p, count(v)]),
         // The ending and its score must fit on one page for every app, so one press restarts.
         endings: ['win', 'bugs', 'limit'].flatMap((k) => VCP.text.over[k].lines.flatMap((l, i) => (k === 'win' ? VCP.text.apps : ['']).map((app) => [`${k} ${i} ${app}`, count(l.replace('{app}', app)) + count(VCP.text.over.stats.replace('{n}', '100').replace('{time}', '10:00'))]))).filter(([, n]) => n > body),
+        // The explaining card must fit without scrolling, with the skip line under it.
+        cards: Object.entries(VCP.text.minis).filter(([, v]) => v.how && count(`${v.how}\n${VCP.text.minis.skip}`) > body).map(([k]) => k),
+        begs: VCP.text.minis.standup.begs.filter((v) => count(v) > 2),
+        both: lcd.measure(VCP.text.minis.merge.both) > 80 ? [1] : [],
         scroll: shown.filter(([p, v]) => /replies|calls|boosts.*lines/.test(p) && count(v) > body).length,
         small: [...document.querySelectorAll('.num small')].length,
       };

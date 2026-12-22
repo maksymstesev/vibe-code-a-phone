@@ -314,10 +314,15 @@ const start = () => {
     dressBoosts();
     appIndex = deal('apps', text.apps);
     startedAt = Date.now();
+    if (tryOut()) return begin();
     intro(0);
   };
+  // Adding #try-squash (or another kind) to the address starts a round at that mini game.
+  const tryOut = () => VCP.minis[location.hash.replace('#try-', '')] && location.hash.replace('#try-', '');
   const begin = () => {
     building = true;
+    resume = ready;
+    if (tryOut()) return go(miniCard(tryOut(), () => go(ready())));
     go(ready());
   };
   const intro = (page) => {
@@ -334,6 +339,10 @@ const start = () => {
   // --- Playing: any screen that accepts prompts sends its keys here ---
   let resume = null; // reopens the last reply after status, help or "quit?"
   const play = (key) => {
+    if (key === '9' && game.needsDeploy(Object.keys(VCP.minis))) {
+      const again = resume;
+      return go(miniCard('deploy', (won) => (won ? go(thinking('9')) : go(again())), () => go(again())));
+    }
     if (/^[1-9]$/.test(key)) return go(thinking(key));
     if (key === '0') return go(status());
     if (key === '*') return go(help());
@@ -377,7 +386,9 @@ const start = () => {
           dressBoosts(); // a boost may have just ended
           const call = game.takeCall();
           const show = () => go(reply(key, result));
+          const mini = call ? null : game.takeMini(key, result.outcome, Object.keys(VCP.minis));
           if (call) go(ringing(call, show));
+          else if (mini) go(miniCard(mini, show));
           else show();
         });
       },
@@ -481,6 +492,81 @@ const start = () => {
     el.addEventListener('click', () => pressBoost(el));
     el.addEventListener('animationend', () => el.classList.remove('wobble', 'typing'));
   }
+
+  // --- Mini games: a card that explains, the game, then the result ---
+  const titleBar = (str) => {
+    lcd.rect(0, 0, 96, metrics().top - 1);
+    lcd.text(str, 48, metrics().font ? 0 : 1, { bold: lcd.measure(str, true) <= WIDTH, align: 'center', on: 0 });
+  };
+  // done(won) continues the round after the result; skip() is for C.
+  const miniCard = (kind, done, skip = () => done(false)) => {
+    const words = () => text.minis[kind];
+    const page = reader(() => `${words().how}\n${text.minis.skip}`, {
+      label: () => text.screen.start,
+      instant: true,
+      top: () => titleBar(words().title),
+      enter: () => sound.tune('mini'),
+      onNext: () => go(miniPlay(kind, done, skip)),
+      press: (key) => key === 'c' && skip(),
+    });
+    page.name = 'miniCard';
+    page.kind = kind;
+    return page;
+  };
+  const miniPlay = (kind, done, skip) => {
+    let finished = false;
+    const finish = (score) => {
+      if (finished) return;
+      finished = true;
+      const delta = game.endMini(kind, score);
+      go(miniResult(kind, score, delta, done));
+    };
+    const mini = VCP.minis[kind]({ lcd, finish, words: () => text.minis[kind], hit: () => sound.tune('eat'), miss: () => sound.tune('clink') });
+    const length = mini.seconds * 1000;
+    let left = length;
+    let last = 0;
+    return {
+      name: 'mini',
+      kind,
+      mini,
+      enter() {
+        last = Date.now();
+        every(50, () => {
+          const now = Date.now();
+          const passed = Math.min(200, now - last); // a sleeping tab does not eat the time
+          last = now;
+          left -= passed;
+          mini.tick?.(passed);
+          if (finished) return;
+          if (left <= 0) return finish(mini.timeUp());
+          paint();
+        });
+      },
+      draw() {
+        lcd.rect(0, 0, Math.ceil((96 * left) / length), 2); // time left
+        mini.draw();
+      },
+      press(key) {
+        if (key === 'c' && !mini.anyKey) return skip();
+        mini.press(key);
+        if (!finished) paint();
+      },
+    };
+  };
+  const miniResult = (kind, score, delta, done) => {
+    const won = kind === 'merge' ? score !== 'bad' : kind === 'deploy' || kind === 'standup' || kind === 'human' ? !!score : !!(delta.bugs || delta.limit || delta.progress);
+    const line = () => (score === 'both' ? text.minis[kind].bothLine : won ? text.minis[kind].win : text.minis[kind].lose);
+    const page = reader(line, {
+      label: () => (delta.free ? text.minis.free : kind === 'deploy' && won ? text.screen.go : deltaLabel(delta, true)),
+      top: () => titleBar(text.minis[kind].title),
+      enter: () => sound.tune(won ? 'reply' : 'bad'),
+      onNext: () => done(won),
+      press: (key) => (key === 'c' || /^\d$/.test(key)) && done(won),
+    });
+    page.name = 'miniResult';
+    page.delta = delta;
+    return page;
+  };
 
   // --- Incoming call ---
   const RING_MS = 20000; // then it counts as rejected
@@ -753,7 +839,7 @@ const start = () => {
   VCP.createLanguageMenu({ root: $('language'), onPick: setLanguage });
 
   // Read-only view for tests.
-  VCP.inspect = () => ({ screen: screen.name, game: game && { ...game }, snake: screen.snake?.state(), ringing: sound.ringing, muted: sound.muted, language: i18n.current.code, building });
+  VCP.inspect = () => ({ screen: screen.name, game: game && { ...game }, snake: screen.snake?.state(), ringing: sound.ringing, muted: sound.muted, language: i18n.current.code, building, kind: screen.kind, mini: screen.mini?.state(), delta: screen.delta });
 };
 
 VCP.i18n
