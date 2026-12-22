@@ -10,7 +10,7 @@ Items marked **(proposed)** were suggested by Claude and are not yet confirmed. 
 - Nokia 3310 as the prototype. The drawing is original, with no Nokia logo and no Nokia signature tune.
 - Key beeps, ringtone and vibration.
 - Hidden Snake game (easter egg).
-- Nine languages: English, Chinese (Simplified), Hindi, Spanish, Modern Standard Arabic, French, Portuguese (Brazil), Ukrainian, Russian. A globe button in the bottom right corner switches between them, also during a round. The first visit follows the browser's language; the choice is remembered. The names "Vibe-code-o-phone" and "vibe 3310" and the key "SWARM IT" stay the same everywhere.
+- Nine languages: English, Chinese (Simplified), Hindi, Spanish, Modern Standard Arabic, French, Portuguese (Brazil), Ukrainian, Russian. A globe button in the bottom right corner switches between them, also during a round. The first visit follows the browser's language; the choice is remembered. The names "Vibe-code-o-phone" and "vibe 3310" and the key "ZERG IT" stay the same everywhere.
 - Jokes are about AI and vibe coding.
 - No sign-ups, no paid services, no deadline.
 - Not in scope for now: real AI, keyboard controls.
@@ -43,7 +43,7 @@ Number keys show the digit and its command, not the alphabet.
 | 5 | Fix it |
 | 6 | Revert |
 | 7 | Explain yourself |
-| 8 | SWARM IT |
+| 8 | ZERG IT |
 | 9 | Ship to prod |
 | 0 | Show status |
 | * | Help |
@@ -59,7 +59,7 @@ Number keys show the digit and its command, not the alphabet.
 
 - Every request costs some usage limit. The AI "thinks", then replies with a joke.
 - Requests can add progress, add bugs or remove bugs.
-- **SWARM IT** (key 8) sends a swarm of AI agents at the app: the biggest jump in progress, the most new bugs and the highest usage cost. Its jokes are about agents getting in each other's way.
+- **ZERG IT** (key 8) sends a swarm of AI agents at the app: the biggest jump in progress, the most new bugs and the highest usage cost. Its jokes are about agents getting in each other's way.
 - **Win:** press "Ship to prod" at 100% progress with 3 bugs or fewer.
 - **Lose:** the limit reaches 0%, or bugs reach 10.
 - Shipping too early is rejected with a joke and costs some limit.

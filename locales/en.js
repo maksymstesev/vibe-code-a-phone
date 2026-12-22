@@ -30,7 +30,7 @@ VCP.locales.en = {
     5: 'Fix it',
     6: 'Revert',
     7: 'Explain yourself',
-    8: 'SWARM IT',
+    8: 'ZERG IT',
     9: 'Ship to prod',
     0: 'Show status',
     '*': 'Help',

@@ -26,7 +26,7 @@ run(async () => {
       return {
         missing: keys(english).filter((p) => !(p in mine)),
         extra: keys(mine).filter((p) => !(p in english)),
-        swarm: VCP.text.keys[8] === 'SWARM IT' ? [] : [VCP.text.keys[8]], // stays in English everywhere
+        swarm: VCP.text.keys[8] === 'ZERG IT' ? [] : [VCP.text.keys[8]], // stays in English everywhere
         vars: keys(english).filter((p) => p in mine && vars(mine[p]) !== vars(english[p])),
         forms: new Intl.PluralRules(code).resolvedOptions().pluralCategories.filter((c) => c !== 'other' && !VCP.text.screen.bugForms[c] && !['es', 'fr', 'pt'].includes(code)),
         letters: m.font ? [] : [...new Set(shown.map(([, v]) => v).join(''))].filter((c) => c !== '\n' && !VCP.font.has(c)),
