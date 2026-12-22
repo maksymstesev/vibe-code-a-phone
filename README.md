@@ -17,6 +17,7 @@ Open `index.html` in a browser. There is no build step, server or sign-up.
 | `js/game.js` | The rules and all balance numbers |
 | `js/sound.js` | Beeps, ringtone and vibration |
 | `js/snake.js` | The hidden game |
+| `js/minis/` | The mini games, one file each |
 | `js/main.js` | The screens, and what each key does on them |
 | `css/style.css` | The handset and the computer and phone layouts |
 | `docs/` | Specification and plan |
@@ -32,6 +33,6 @@ English, Chinese (Simplified), Hindi, Spanish, Modern Standard Arabic, French, P
 
 ## Tests
 
-Tests need Node and Playwright: `node tests/round.test.js win` (or `bugs`, `limit`), `node tests/snake.test.js`, `node tests/sound.test.js`, `node tests/text.test.js`, `node tests/language.test.js`, `node tests/boost.test.js` (or `boost.test.js touch`), `node tests/desk.test.js`, `node tests/forum.test.js`. Set `GAME_LANG=ru` (or another code) to play a test in that language.
+Tests need Node and Playwright: `node tests/round.test.js win` (or `bugs`, `limit`), `node tests/snake.test.js`, `node tests/sound.test.js`, `node tests/text.test.js`, `node tests/language.test.js`, `node tests/boost.test.js` (or `boost.test.js touch`), `node tests/desk.test.js`, `node tests/forum.test.js`, `node tests/minis.test.js` (or `minis.test.js squash`). Set `GAME_LANG=ru` (or another code) to play a test in that language.
 
 Fonts: Rubik, Shantell Sans, Noto Sans Devanagari, Noto Sans Arabic and GNU Unifont, all under the SIL Open Font License (see `fonts/`).

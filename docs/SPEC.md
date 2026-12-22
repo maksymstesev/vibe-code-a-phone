@@ -72,6 +72,15 @@ Number keys show the digit and its command, not the alphabet.
   - Copy from a forum: a rare extra call (at most a third of rounds), after 10 to 14 requests and only with 3 bugs or more. Answering removes 3 bugs or adds 2, half and half. Rejecting costs nothing.
   - Clean streak: with half the battery or less, 3 building requests (keys 1, 2, 3, 8) in a row without a new bug refill it to 100%. A new bug resets the streak.
   - On small screens the mug, disk and keyboard are buttons in the bottom left corner, and there is no sticky note.
+- **Mini games.** At most two per round, each kind once, at least 3 requests apart. A card explains each one; C skips it at no cost. They last up to 15 seconds and never end the round.
+  - Bug squash (7 bugs or more): press keys 1 to 9 as bugs pop up. Every 3 squashed remove 1 bug, up to 3.
+  - Stand-up meeting (after ZERG IT): touch nothing for 10 seconds for +5% limit.
+  - Zerg rush (after ZERG IT): stop bugs in three lanes with 1, 2, 3 and let robots in. Removes up to 3 bugs.
+  - Merge conflict (after Revert): the sane line gives +5% progress, the silly one +1 bug, both give +3% and +1 bug.
+  - Robot check (random): mark all squares with bugs. The next request is free.
+  - Token rain (below 25% limit): catch tokens with 4 and 6, +1% limit each, up to 10%.
+  - Friday deploy (before the first launch that could succeed, on top of the two): stop the marker in the safe zone or get 2 new bugs. C cancels the launch.
+  - Adding `#try-squash` to the address opens a round at that game. Names: squash, standup, deploy, merge, human, rain, rush.
 - All numbers are at the top of `js/game.js`.
 - A round lasts about 3 to 5 minutes.
 - After a win or loss, the player can restart and everything resets.

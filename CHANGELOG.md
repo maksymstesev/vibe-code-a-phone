@@ -1,5 +1,8 @@
 # Versions
 
+## 1.4 (December 22, 2026)
+- Seven mini games: bug squash, stand-up meeting, Friday deploy, merge conflict, robot check, token rain and Zerg rush.
+
 ## 1.3 (December 22, 2026)
 - Boost: the old keyboard types one perfect request. Its sticky note appears only afterwards.
 - Boost: copy from a forum, a rare extra call.
