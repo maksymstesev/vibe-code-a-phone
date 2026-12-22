@@ -108,6 +108,7 @@ body {
 }
 .cap > * { position: relative; }
 @media (hover: hover) { .key:hover .cap::before { filter: brightness(1.07); } }
+.navi { touch-action: none; } /* it can be held */
 .key.down .cap { transform: translateY(var(--lift, .8cqh)) scale(.965); transition-duration: .03s; }
 .key.down .cap::before { box-shadow: 0 0 0 #101831, inset 0 .5cqh 1cqh rgba(23, 33, 63, .45); filter: brightness(.86); transition-duration: .03s; }
 
@@ -150,11 +151,21 @@ body {
 /* ================= Language button and menu ================= */
 .language { position: fixed; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); z-index: 5; user-select: none; -webkit-user-select: none; }
 .language button { appearance: none; border: 0; font: inherit; color: var(--navy); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.globe { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--paper); box-shadow: 0 3px 0 var(--navy); }
-.globe:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy); }
-.globe svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.globe, .speaker { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--paper); box-shadow: 0 3px 0 var(--navy); }
+.globe:active, .speaker:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--navy); }
+.globe svg, .speaker svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .languages { position: absolute; right: 0; bottom: 56px; width: 202px; padding: 6px; background: var(--paper); border: 3px solid var(--navy); border-radius: 12px; box-shadow: 0 5px 0 var(--navy); }
-.languages[hidden] { display: none; }
+.languages[hidden], .slider[hidden] { display: none; }
+.volume { position: fixed; right: calc(max(8px, env(safe-area-inset-right)) + 54px); bottom: max(8px, env(safe-area-inset-bottom)); z-index: 5; user-select: none; -webkit-user-select: none; }
+.speaker { appearance: none; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; color: var(--navy); }
+.speaker .cone { fill: currentColor; }
+.speaker .cross, [data-level=off] .speaker .near, [data-level=off] .speaker .far, [data-level=low] .speaker .far { display: none; }
+[data-level=off] .speaker .cross { display: inline; }
+/* the slider reaches down to the button, so the mouse can travel between them */
+.slider { position: absolute; left: 50%; bottom: 100%; width: 48px; margin-left: -24px; padding-bottom: 12px; touch-action: none; cursor: pointer; }
+.slider::before { content: ''; position: absolute; inset: 0 0 12px; background: var(--paper); border: 3px solid var(--navy); border-radius: 12px; box-shadow: 0 5px 0 var(--navy); }
+.track { position: relative; height: 140px; width: 10px; margin: 20px auto; border-radius: 9px; background: linear-gradient(to top, var(--navy) var(--level), #c9d2dd var(--level)); }
+.track i { position: absolute; left: 50%; bottom: var(--level); width: 24px; height: 24px; margin: 0 0 -12px -12px; border-radius: 50%; background: var(--lcd); border: 3px solid var(--navy); }
 .languages button { display: block; width: 100%; min-height: 40px; padding: 4px 12px; border-radius: 7px; background: none; text-align: left; font-size: 17px; white-space: nowrap; }
 .languages button[aria-checked=true] { background: var(--lcd); font-weight: 600; }
 @media (hover: hover) { .languages button:not([aria-checked=true]):hover { background: #e6ebf2; } }
@@ -207,7 +218,8 @@ body {
   .shell { inset: -1% -4%; width: 108%; height: 102%; }
   .face { grid-template-rows: auto 15cqh 1fr max(4cqh, 44px); }
   .language { right: 4px; bottom: 4px; }
-  .globe { width: 40px; height: 40px; } /* leaves room for the language button */
+  .globe, .speaker { width: 40px; height: 40px; }
+  .volume { right: 50px; bottom: 4px; } /* leaves room for the language button */
   .rocker { height: 14cqh; margin-top: .5cqh; }
   .navrow > .clear { height: 8cqh; }
   .keypad { width: 88cqw; }
@@ -288,6 +300,8 @@ body {
 
 /* ================= A phone held sideways: screen left, keys right ================= */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .volume { right: 8px; bottom: 62px; } /* above the language button: the keys need the room */
+  .slider { left: auto; right: 100%; bottom: -54px; margin: 0 8px 0 0; }
   .note, .sheet { display: none; }
   .intro { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .desk { display: block; height: auto; min-height: 0; padding: 0; }

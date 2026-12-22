@@ -10,9 +10,10 @@ VCP.locales.pt = {
     sheetTitle: 'Como vencer',
     sheetGoal: 'Leve o app a 100% com até 3 bugs e aperte 9. Você perde com 10 bugs ou com a bateria vazia.',
     sheetBoosts: 'Uma vez por rodada: a caneca dá 3 pedidos grátis, o disquete dobra avanço e custo em 3, o teclado velho soma 8%. Abaixo de meia bateria, 3 avanços seguidos sem bug novo recarregam tudo.',
-    sheetFoot: 'A tecla larga com a linha azul inicia e confirma. C volta.',
+    sheetFoot: 'A tecla larga com a linha azul inicia e confirma. Segure por 2 segundos para abrir os minijogos. C volta.',
     wordmark: 'vibe 3310',
     language: 'Idioma',
+    volume: 'Volume',
   },
   keys: {
     navi: 'Iniciar ou confirmar', c: 'Voltar', up: 'Subir', down: 'Descer',
@@ -31,6 +32,8 @@ VCP.locales.pt = {
     9: 'Lança o app',
   },
   screen: {
+    minis: 'Minijogos',
+    holdHint: 'Segure: minijogos',
     idleName: 'Vibe IA', start: 'Iniciar', next: 'Próximo', go: 'Bora!', ok: 'OK', again: 'De novo', more: 'Mais',
     prompt: 'Aperte de 1 a 9',
     badNumber: 'Este número não existe. Já tentou mandar um prompt para ele?',

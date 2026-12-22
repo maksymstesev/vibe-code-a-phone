@@ -11,6 +11,7 @@ Open `index.html` in a browser. There is no build step, server or sign-up.
 | `locales/` | Every word the player reads, one file per language |
 | `js/i18n.js` | The list of languages and how each is drawn on the screen |
 | `js/menu.js` | The language button |
+| `js/volume.js` | The volume button and slider |
 | `js/font.js` | The pixel font |
 | `js/lcd.js` | The phone screen |
 | `js/phone.js` | The keys: mouse and touch only |
@@ -33,6 +34,6 @@ English, Chinese (Simplified), Hindi, Spanish, Modern Standard Arabic, French, P
 
 ## Tests
 
-Tests need Node and Playwright: `node tests/round.test.js win` (or `bugs`, `limit`), `node tests/snake.test.js`, `node tests/sound.test.js`, `node tests/text.test.js`, `node tests/language.test.js`, `node tests/boost.test.js` (or `boost.test.js touch`), `node tests/desk.test.js`, `node tests/forum.test.js`, `node tests/minis.test.js` (or `minis.test.js squash`). Set `GAME_LANG=ru` (or another code) to play a test in that language.
+Tests need Node and Playwright: `node tests/round.test.js win` (or `bugs`, `limit`), `node tests/snake.test.js`, `node tests/sound.test.js`, `node tests/text.test.js`, `node tests/language.test.js`, `node tests/boost.test.js` (or `boost.test.js touch`), `node tests/desk.test.js`, `node tests/forum.test.js`, `node tests/minis.test.js` (or `minis.test.js squash`), `node tests/menu.test.js`, `node tests/volume.test.js` (or `volume.test.js touch`). Set `GAME_LANG=ru` (or another code) to play a test in that language.
 
 Fonts: Rubik, Shantell Sans, Noto Sans Devanagari, Noto Sans Arabic and GNU Unifont, all under the SIL Open Font License (see `fonts/`).

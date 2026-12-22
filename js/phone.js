@@ -2,7 +2,7 @@
 // listeners, and keys cannot take focus, so Enter or Space can never press one.
 window.VCP = window.VCP || {};
 
-VCP.createPhone = ({ navrow, keypad, onPress }) => {
+VCP.createPhone = ({ navrow, keypad, onPress, onRelease }) => {
   const MIN_DOWN_MS = 110; // a quick tap still shows the key going down
   const pad = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
 
@@ -35,6 +35,7 @@ VCP.createPhone = ({ navrow, keypad, onPress }) => {
 
     let downAt = 0;
     let timer = 0;
+    let held = false;
     const release = () => {
       const left = MIN_DOWN_MS - (performance.now() - downAt);
       clearTimeout(timer);
@@ -46,10 +47,16 @@ VCP.createPhone = ({ navrow, keypad, onPress }) => {
       clearTimeout(timer);
       downAt = performance.now();
       el.classList.add('down');
+      held = true;
       onPress(id);
     });
     for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
-      el.addEventListener(type, () => el.classList.contains('down') && release());
+      el.addEventListener(type, () => {
+        if (!held) return;
+        held = false;
+        release();
+        onRelease(id, type === 'pointerup'); // false: the finger slid off the key
+      });
     }
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     return el;

@@ -10,9 +10,10 @@ VCP.locales.es = {
     sheetTitle: 'Cómo ganar',
     sheetGoal: 'Lleva la app al 100% con 3 bugs o menos y pulsa 9. Pierdes con 10 bugs o con la batería vacía.',
     sheetBoosts: 'Una vez por ronda: la taza da 3 peticiones gratis, el disquete duplica avance y coste en 3, el teclado viejo suma 8%. Con menos de media batería, 3 avances seguidos sin bugs nuevos la recargan.',
-    sheetFoot: 'La tecla ancha con la línea azul inicia y confirma. C vuelve atrás.',
+    sheetFoot: 'La tecla ancha con la línea azul inicia y confirma. Mantenla 2 segundos para jugar a los minijuegos. C vuelve atrás.',
     wordmark: 'vibe 3310',
     language: 'Idioma',
+    volume: 'Volumen',
   },
   keys: {
     navi: 'Iniciar o confirmar', c: 'Atrás', up: 'Subir', down: 'Bajar',
@@ -31,6 +32,8 @@ VCP.locales.es = {
     9: 'Lanza la app',
   },
   screen: {
+    minis: 'Minijuegos',
+    holdHint: 'Mantén: minijuegos',
     idleName: 'Vibe IA', start: 'Iniciar', next: 'Sigue', go: '¡Vamos!', ok: 'OK', again: 'Otra vez', more: 'Más',
     prompt: 'Pulsa del 1 al 9',
     badNumber: 'Este número no existe. ¿Has probado a escribirle un prompt?',

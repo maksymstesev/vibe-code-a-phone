@@ -265,6 +265,7 @@ const start = () => {
     let blink = false;
     return {
       name: 'idle',
+      canHold: true,
       enter() {
         game = null;
         building = false;
@@ -286,8 +287,9 @@ const start = () => {
         battery(100);
         if (dialed) lcd.text(dialed, 48, 24, { bold: true, size: 2, align: 'center' });
         else {
-          lcd.sprite(blink ? BLINK : ROBOT, 36, 13);
-          lcd.text(text.screen.idleName, 48, 34, { bold: true, align: 'center' });
+          lcd.sprite(blink ? BLINK : ROBOT, 36, 12);
+          lcd.text(text.screen.idleName, 48, 31, { bold: true, align: 'center' });
+          lcd.text(text.screen.holdHint, 48, 42, { align: 'center' });
         }
         foot(text.screen.start);
       },
@@ -568,6 +570,74 @@ const start = () => {
     return page;
   };
 
+  // --- The list of mini games: hold the wide key when no round is running ---
+  let chosen = 0;
+  const miniMenu = () => {
+    const kinds = Object.keys(VCP.minis);
+    const rows = () => Math.floor((metrics().foot - metrics().top + 1) / metrics().line);
+    const playChosen = () => {
+      // A practice game: some bugs and half a battery, so every reward can show.
+      game = Object.assign(VCP.createGame(), { bugs: 5, limit: 50 });
+      go(miniCard(kinds[chosen], () => go(miniMenu())));
+    };
+    return {
+      name: 'miniMenu',
+      enter() {
+        game = null;
+        building = false;
+        say(`${text.screen.minis}. ${kinds.map((kind, i) => `${i + 1}: ${text.minis[kind].title}`).join('. ')}`);
+      },
+      draw() {
+        titleBar(text.screen.minis);
+        lcd.rect(0, metrics().top - 2, 96, 1, 0); // keeps the highlighted first row apart
+        const from = Math.min(Math.max(0, chosen - rows() + 2), Math.max(0, kinds.length - rows()));
+        kinds.slice(from, from + rows()).forEach((kind, i) => {
+          const y = metrics().top + i * metrics().line;
+          const on = from + i === chosen ? 0 : 1;
+          if (!on) lcd.rect(0, y - 1, 96, metrics().line);
+          const x = rtl() ? 95 : 1;
+          lcd.text(`${from + i + 1} ${text.minis[kind].title}`, x, y, { align: rtl() ? 'right' : 'left', on });
+        });
+        arrows(chosen > 0, chosen < kinds.length - 1);
+        foot(text.screen.start);
+      },
+      press(key) {
+        if (key === 'c') return go(idle());
+        if (key === 'navi') return playChosen();
+        if (key === 'up') chosen = Math.max(0, chosen - 1);
+        if (key === 'down') chosen = Math.min(kinds.length - 1, chosen + 1);
+        if (Number(key) >= 1 && Number(key) <= kinds.length) {
+          chosen = Number(key) - 1;
+          return playChosen();
+        }
+        paint();
+      },
+    };
+  };
+  const HOLD_MS = 2000;
+  let hold = null; // { timer, from } while the wide key is down on a screen that allows it
+  const startHold = () => {
+    const from = screen;
+    hold = {
+      from,
+      timer: setTimeout(() => {
+        hold = null;
+        if (screen !== from || !Object.keys(VCP.minis).length) return;
+        sound.tune('mini');
+        sound.vibrate(40);
+        go(miniMenu());
+      }, HOLD_MS),
+    };
+  };
+  // A short press does the key's normal job; sliding off the key does nothing.
+  const endHold = (onKey) => {
+    if (!hold) return;
+    const { from, timer } = hold;
+    clearTimeout(timer);
+    hold = null;
+    if (onKey && screen === from) screen.press('navi');
+  };
+
   // --- Incoming call ---
   const RING_MS = 20000; // then it counts as rejected
   const ringing = (kind, back) => {
@@ -718,6 +788,7 @@ const start = () => {
         press: (key) => key === 'c' && go(idle()),
       });
       page.name = 'over';
+      page.canHold = true;
       return page;
     };
     return {
@@ -782,6 +853,7 @@ const start = () => {
   };
   const snakeOver = (score) => ({
     name: 'snakeOver',
+    canHold: true,
     enter() {
       say(`${text.snake.over}. ${fill(text.snake.score, { n: score })}`);
       sound.tune('lose');
@@ -813,8 +885,10 @@ const start = () => {
         return;
       }
       if (screen.name !== 'snake') sound.key(key);
+      if (key === 'navi' && screen.canHold) return startHold();
       screen.press?.(key);
     },
+    onRelease: (key, onKey) => key === 'navi' && endHold(onKey),
   });
 
   go(idle());
@@ -832,14 +906,16 @@ const start = () => {
     keysOnPhone.label();
     screen?.relayout?.();
     screen && paint();
+    volume.refresh();
     return true;
   };
   dressDesk();
   keysOnPhone.label();
+  const volume = VCP.createVolume({ root: $('volume'), sound });
   VCP.createLanguageMenu({ root: $('language'), onPick: setLanguage });
 
   // Read-only view for tests.
-  VCP.inspect = () => ({ screen: screen.name, game: game && { ...game }, snake: screen.snake?.state(), ringing: sound.ringing, muted: sound.muted, language: i18n.current.code, building, kind: screen.kind, mini: screen.mini?.state(), delta: screen.delta });
+  VCP.inspect = () => ({ screen: screen.name, game: game && { ...game }, snake: screen.snake?.state(), ringing: sound.ringing, volume: sound.volume, chosen, muted: sound.muted, language: i18n.current.code, building, kind: screen.kind, mini: screen.mini?.state(), delta: screen.delta });
 };
 
 VCP.i18n

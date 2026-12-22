@@ -52,6 +52,7 @@ Steps 1 to 5 are built and self-tested. The full version waits for your review a
 - [x] Nine languages with a switch button
 - [x] Boosts: coffee, bigger model, clean streak, old keyboard, copy from a forum (versions: see CHANGELOG.md)
 - [x] Seven mini games
+- [x] Mini game list and volume slider
 - [ ] A native speaker reads each translation
 
 ### Later (not part of this version)

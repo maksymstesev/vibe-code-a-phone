@@ -13,9 +13,10 @@ VCP.locales.en = {
     sheetTitle: 'How to win',
     sheetGoal: 'Get the app to 100% with 3 bugs or fewer, then press 9. You lose at 10 bugs or when the battery is empty.',
     sheetBoosts: 'Once per round: the mug makes 3 requests free, the disk doubles progress and cost for 3, the old keyboard adds 8%. Below half battery, 3 builds in a row with no new bug recharge it.',
-    sheetFoot: 'The wide key with the blue line starts and confirms. C goes back.',
+    sheetFoot: 'The wide key with the blue line starts and confirms. Hold it for 2 seconds to play the mini games. C goes back.',
     wordmark: 'vibe 3310',
     language: 'Language',
+    volume: 'Volume',
   },
 
   // What each key means. Printed on the keys and in the help screen.
@@ -52,6 +53,8 @@ VCP.locales.en = {
   },
 
   screen: {
+    minis: 'Mini games',
+    holdHint: 'Hold: mini games',
     idleName: 'Vibe AI',
     start: 'Start',
     next: 'Next',

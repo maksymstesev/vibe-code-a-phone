@@ -6,6 +6,19 @@ VCP.sound = (() => {
   let master = null;
   let ring = null; // { gain, timer } while the phone rings
   let muted = false;
+  const STORE = 'vibe-code-o-phone.volume';
+  const NORMAL = 0.7; // slider position at which sounds play at their written loudness
+  let volume = NORMAL;
+  try {
+    const saved = parseFloat(localStorage.getItem(STORE));
+    if (saved >= 0 && saved <= 1) volume = saved;
+  } catch { /* private mode */ }
+  // Ears notice small changes at low volume more, hence the curve.
+  const level = () => (muted ? 0 : (volume / NORMAL) ** 1.6);
+  const apply = () => {
+    if (master) master.gain.setValueAtTime(level(), ctx.currentTime);
+    api.onChange?.();
+  };
 
   // Browsers allow sound only after a click or tap, so this runs from the first press.
   const unlock = () => {
@@ -14,7 +27,7 @@ VCP.sound = (() => {
     if (!ctx) {
       ctx = new Audio();
       master = ctx.createGain();
-      master.gain.value = muted ? 0 : 1;
+      master.gain.value = level();
       const soften = ctx.createBiquadFilter(); // takes the edge off the square wave
       soften.type = 'lowpass';
       soften.frequency.value = 5200;
@@ -78,12 +91,21 @@ VCP.sound = (() => {
     try { navigator.vibrate?.(pattern); } catch { /* not allowed here */ }
   };
 
-  return {
+  const api = {
+    onChange: null, // called when the volume or mute changes
+    get volume() { return volume; },
+    // Moving the slider also ends mute.
+    setVolume(value) {
+      volume = value;
+      muted = false;
+      try { localStorage.setItem(STORE, value.toFixed(2)); } catch { /* private mode */ }
+      apply();
+    },
     get muted() { return muted; },
     get ringing() { return !!ring; },
     toggleMute() {
       muted = !muted;
-      if (master) master.gain.setValueAtTime(muted ? 0 : 1, ctx.currentTime);
+      apply();
       return muted;
     },
     key(id) {
@@ -158,4 +180,5 @@ VCP.sound = (() => {
     },
     vibrate,
   };
+  return api;
 })();

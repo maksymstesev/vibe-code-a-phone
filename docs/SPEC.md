@@ -33,7 +33,7 @@ Number keys show the digit and its command, not the alphabet.
 
 | Key | Action **(proposed)** |
 |---|---|
-| Navi (middle) | Start, confirm, answer a call |
+| Navi (middle) | Start, confirm, answer a call. Held for 2 seconds while no round is running: list of mini games |
 | C | Back, reject a call, exit Snake |
 | Up / down | Scroll long messages |
 | 1 | Do it |
@@ -80,6 +80,7 @@ Number keys show the digit and its command, not the alphabet.
   - Robot check (random): mark all squares with bugs. The next request is free.
   - Token rain (below 25% limit): catch tokens with 4 and 6, +1% limit each, up to 10%.
   - Friday deploy (before the first launch that could succeed, on top of the two): stop the marker in the safe zone or get 2 new bugs. C cancels the launch.
+  - All seven can be practised from the list: hold the middle key for 2 seconds on the start screen or after a round. Practice does not affect any round.
   - Adding `#try-squash` to the address opens a round at that game. Names: squash, standup, deploy, merge, human, rain, rush.
 - All numbers are at the top of `js/game.js`.
 - A round lasts about 3 to 5 minutes.
@@ -92,6 +93,7 @@ Number keys show the digit and its command, not the alphabet.
 - An original ringtone. It plays on an incoming "call" (for example, from your client) and stops on answer or reject **(proposed trigger)**.
 - The drawn phone shakes, including the screen content.
 - Devices that support web vibration also vibrate. iPhones do not.
+- A speaker button left of the language button opens a vertical volume slider on hover or click. It changes all sounds, ends mute, and the level is remembered.
 - Sound and vibration start only after the first click or tap, as browsers require.
 
 ## 6. Easter egg: Snake

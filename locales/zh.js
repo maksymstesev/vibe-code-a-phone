@@ -10,9 +10,10 @@ VCP.locales.zh = {
     sheetTitle: '怎样获胜',
     sheetGoal: '让应用达到 100%，bug 不超过 3 个，然后按 9。出现 10 个 bug 或电池耗尽就输了。',
     sheetBoosts: '每局各一次：咖啡让 3 次请求免费；软盘让 3 次请求进展和花费都翻倍；旧键盘加 8%。电量不到一半时，连续 3 次没有新 bug 就能充满。',
-    sheetFoot: '带蓝线的宽键用来开始和确认。C 键返回。',
+    sheetFoot: '带蓝线的宽键用来开始和确认，长按 2 秒打开小游戏。C 键返回。',
     wordmark: 'vibe 3310',
     language: '语言',
+    volume: '音量',
   },
   keys: {
     navi: '开始或确认', c: '返回', up: '向上', down: '向下',
@@ -31,6 +32,8 @@ VCP.locales.zh = {
     9: '发布应用',
   },
   screen: {
+    minis: '小游戏',
+    holdHint: '长按：小游戏',
     idleName: 'Vibe AI', start: '开始', next: '下一步', go: '出发！', ok: '好', again: '再来', more: '更多',
     prompt: '请按 1 到 9',
     badNumber: '您拨打的号码不存在。要不给它写个提示词？',

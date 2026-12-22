@@ -1,5 +1,9 @@
 # Versions
 
+## 1.5 (December 22, 2026)
+- Hold the middle key for 2 seconds outside a round to pick and practise any mini game.
+- Volume button with a vertical slider for all sounds.
+
 ## 1.4 (December 22, 2026)
 - Seven mini games: bug squash, stand-up meeting, Friday deploy, merge conflict, robot check, token rain and Zerg rush.
 
