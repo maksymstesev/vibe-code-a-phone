@@ -6,12 +6,17 @@ VCP.createPhone = ({ navrow, keypad, onPress }) => {
   const MIN_DOWN_MS = 110; // a quick tap still shows the key going down
   const { keys } = VCP.text;
 
-  const pad = [
-    ['1', ''], ['2', 'abc'], ['3', 'def'],
-    ['4', 'ghi'], ['5', 'jkl'], ['6', 'mno'],
-    ['7', 'pqrs'], ['8', 'tuv'], ['9', 'wxyz'],
-    ['*', ''], ['0', ''], ['#', ''],
-  ];
+  const pad = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+
+  // Longer commands go on two lines, split at the space nearest the middle.
+  const twoLines = (str) => {
+    if (str.length <= 8) return str;
+    const spaces = [...str].flatMap((ch, i) => (ch === ' ' ? [i] : []));
+    if (!spaces.length) return str;
+    const mid = (str.length - 1) / 2;
+    const at = spaces.reduce((a, b) => (Math.abs(b - mid) <= Math.abs(a - mid) ? b : a));
+    return str.slice(0, at) + '<br>' + str.slice(at + 1);
+  };
 
   const makeKey = (id, className, html) => {
     const el = document.createElement('button');
@@ -53,8 +58,8 @@ VCP.createPhone = ({ navrow, keypad, onPress }) => {
   );
   navrow.append(makeKey('c', 'clear', '<b>C</b>'), makeKey('navi', 'navi', '<i></i>'), rocker);
 
-  pad.forEach(([id, letters], i) => {
+  pad.forEach((id, i) => {
     const side = ['left', 'mid', 'right'][i % 3];
-    keypad.append(makeKey(id, 'num ' + side, `<b>${id}</b>${letters ? `<small>${letters}</small>` : ''}`));
+    keypad.append(makeKey(id, 'num ' + side, `<b>${id}</b><small>${twoLines(keys[id])}</small>`));
   });
 };

@@ -14,7 +14,7 @@ VCP.text = {
     wordmark: 'vibecode',
   },
 
-  // What each key means. Shown on the desk card and on the phone screen.
+  // What each key means. Printed on the keys, on the desk card and on the phone screen.
   keys: {
     navi: 'Start',
     c: 'Back',

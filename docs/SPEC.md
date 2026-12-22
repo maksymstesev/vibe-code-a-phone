@@ -29,6 +29,8 @@ Computer and phone have separate views, so each looks natural.
 - Mouse clicks on the computer, taps on a phone.
 - No keyboard listeners.
 
+Number keys show the digit and its command, not the alphabet.
+
 | Key | Action **(proposed)** |
 |---|---|
 | Navi (middle) | Start, confirm, answer a call |
@@ -74,7 +76,7 @@ Computer and phone have separate views, so each looks natural.
 
 ## 6. Easter egg: Snake
 
-- Secret code: **7-2-2-7** ("SaaS" on the keypad).
+- Secret code: **7-2-2-7** ("SaaS" on a classic keypad; our keys show commands, not letters).
 - The code works on the start screen only, so it does not trigger game actions **(proposed)**.
 - Steer with 2 (up), 4 (left), 6 (right), 8 (down) **(proposed)**.
 - Food grows the snake. Hitting a wall or yourself ends the game.
