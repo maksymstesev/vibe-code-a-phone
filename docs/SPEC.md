@@ -63,6 +63,9 @@ Number keys show the digit and its command, not the alphabet.
 - **Win:** press "Ship to prod" at 100% progress with 3 bugs or fewer.
 - **Lose:** the limit reaches 0%, or bugs reach 10.
 - Shipping too early is rejected with a joke and costs some limit.
+- Two calls come in during a round. Answering brings more usage limit or progress, at a price; rejecting adds a bug. A call never ends the round by itself.
+- "Explain yourself" makes the next "Fix it" stronger and safe. "Fix it" can otherwise backfire.
+- All numbers are at the top of `js/game.js`.
 - A round lasts about 3 to 5 minutes.
 - After a win or loss, the player can restart and everything resets.
 - A short intro screen explains the goal, so no outside help is needed.

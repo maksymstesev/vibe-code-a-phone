@@ -62,6 +62,18 @@ body {
 .lcd canvas { display: block; }
 .wordmark { position: relative; display: block; text-align: center; font-weight: 700; font-size: min(6cqw, 3.4cqh); line-height: 1.35; color: var(--navy); margin-bottom: .3cqh; }
 
+/* ---- shaking: the whole handset moves, screen included ---- */
+.phone { --shake: 5px; }
+@keyframes shake-phone {
+  0%, 100% { transform: none; }
+  15% { transform: translate(calc(var(--shake) * -1), 2px) rotate(-1deg); }
+  35% { transform: translate(var(--shake), -2px) rotate(1deg); }
+  55% { transform: translate(calc(var(--shake) * -.8), -1px) rotate(-.7deg); }
+  75% { transform: translate(calc(var(--shake) * .6), 1px) rotate(.5deg); }
+}
+.phone.shake { animation: shake-phone .45s linear; }
+.phone.ringing { animation: shake-phone .22s linear infinite; }
+
 /* ---- keys ---- */
 .key {
   appearance: none; border: 0; padding: 0; margin: 0; background: none;
@@ -170,6 +182,7 @@ body {
   .sheet dl div { display: grid; grid-template-columns: 30px 1fr; align-items: center; padding: 2px 0; }
   .sheet dt { font-weight: 700; }
   .sheet dd { margin: 0; }
+  .sheet dl { margin-top: 8px; border-top: 2px solid var(--navy); padding-top: 6px; }
   .sheet p { margin: 8px 0 0; text-wrap: balance; font-size: max(13px, .88em); }
 }
 
@@ -222,5 +235,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .phone { --shake: 1px; }
+  .phone.shake { animation-duration: .9s; }
+  .phone.ringing { animation-duration: .9s; }
   .cap, .cap::before { transition: none; }
 }

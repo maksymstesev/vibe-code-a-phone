@@ -1,0 +1,106 @@
+// The rules of a round. No text, no drawing: numbers in, numbers out.
+var VCP = globalThis.VCP = globalThis.VCP || {};
+
+VCP.rules = {
+  start: { progress: 0, bugs: 0, limit: 100 },
+  shipAt: 100,     // progress needed to ship
+  shipBugs: 3,     // most bugs allowed when shipping
+  maxBugs: 10,     // this many bugs breaks the app
+  // [lowest, highest] change for each request; cost comes off the usage limit
+  actions: {
+    1: { progress: [3, 6], bugs: [0, 2], cost: 2 },
+    2: { progress: [2, 4], bugs: [0, 1], cost: 2 },
+    3: { progress: [5, 8], bugs: [1, 2], cost: 3 },
+    4: { progress: [-4, -2], bugs: [-2, -1], cost: 1 },
+    5: { progress: [0, 0], bugs: [-4, -1], cost: 3 },
+    6: { cost: 2 },
+    7: { progress: [0, 0], bugs: [0, 0], cost: 1 },
+    8: { progress: [10, 16], bugs: [3, 5], cost: 7 },
+    9: { cost: 5 },
+  },
+  fixBackfires: 0.15, // chance that "Fix it" adds a bug
+  insight: 1,         // extra bugs fixed right after "Explain yourself"
+  callsAfter: [[6, 9], [16, 20]], // a call comes in after this many requests
+  calls: {
+    scope: { progress: -5, limit: 8 },
+    budget: { bugs: 1, limit: 8 },
+    demo: { progress: 5, bugs: 2 },
+  },
+  rejectedCall: { bugs: 1 },
+};
+
+VCP.createGame = (random = Math.random) => {
+  const R = VCP.rules;
+  const int = ([a, b]) => a + Math.floor(random() * (b - a + 1));
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  const g = { ...R.start, requests: 0, over: null };
+  let undo = null;      // progress and bugs before the last change
+  let insight = false;  // the last request was "Explain yourself"
+  const callAt = R.callsAfter.map(int);
+  const kinds = Object.keys(R.calls);
+  let nextKind = Math.floor(random() * kinds.length);
+
+  // Applies a change and returns what really changed after clamping.
+  const change = ({ progress = 0, bugs = 0, limit = 0 }, bugCap = R.maxBugs) => {
+    const before = { progress: g.progress, bugs: g.bugs, limit: g.limit };
+    g.progress = clamp(g.progress + progress, 0, 100);
+    g.bugs = clamp(g.bugs + bugs, 0, Math.max(bugCap, g.bugs));
+    g.limit = clamp(g.limit + limit, 0, 100);
+    return { progress: g.progress - before.progress, bugs: g.bugs - before.bugs, limit: g.limit - before.limit };
+  };
+
+  g.canShip = () => g.progress >= R.shipAt && g.bugs <= R.shipBugs;
+
+  // Sends request 1 to 9. The outcome name picks the group of jokes.
+  g.request = (key) => {
+    const rule = R.actions[key];
+    let outcome = 'ok';
+    let delta = { limit: -rule.cost };
+    g.requests++;
+
+    if (key === '9') {
+      if (g.canShip()) {
+        g.over = 'win';
+        return { outcome: 'win', delta: { progress: 0, bugs: 0, limit: 0 } };
+      }
+      outcome = g.progress < R.shipAt ? 'early' : 'buggy';
+    } else if (key === '6') {
+      if (undo) {
+        delta.progress = undo.progress - g.progress;
+        delta.bugs = undo.bugs - g.bugs;
+        undo = null;
+      } else outcome = 'nothing';
+    } else if (key === '5') {
+      if (g.bugs === 0) outcome = 'nothing';
+      else if (!insight && random() < R.fixBackfires) {
+        outcome = 'worse';
+        delta.bugs = 1;
+      } else delta.bugs = int(rule.bugs) - (insight ? R.insight : 0);
+    } else {
+      delta.progress = int(rule.progress);
+      delta.bugs = int(rule.bugs);
+    }
+
+    if (key !== '6' && (delta.progress || delta.bugs)) undo = { progress: g.progress, bugs: g.bugs };
+    insight = key === '7';
+    delta = change(delta);
+    if (g.bugs >= R.maxBugs) g.over = 'bugs';
+    else if (g.limit <= 0) g.over = 'limit';
+    return { outcome, delta };
+  };
+
+  // Which call is waiting, or null. Each one is offered once.
+  g.takeCall = () => {
+    if (g.over || !callAt.length || g.requests < callAt[0]) return null;
+    callAt.shift();
+    return kinds[nextKind++ % kinds.length];
+  };
+  // A call can hurt, but it never ends the round by itself.
+  g.endCall = (kind, answered) => {
+    undo = null;
+    return change(answered ? R.calls[kind] : R.rejectedCall, R.maxBugs - 1);
+  };
+
+  return g;
+};

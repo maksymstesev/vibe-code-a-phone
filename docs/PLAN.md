@@ -4,7 +4,7 @@ See SPEC.md for what we are building. "Check N" refers to the checklist in SPEC.
 
 ## Status (December 22, 2026)
 
-Step 1 is built and waits for your review of the look. The game, sound and Snake are not built yet.
+Steps 1 to 5 are built and self-tested. The full version waits for your review and your test on a real phone (step 6).
 
 ## Steps
 
@@ -21,24 +21,24 @@ Step 1 is built and waits for your review of the look. The game, sound and Snake
 - **Done when:** checks 1 to 4 look right. You review the look before we continue.
 
 ### Step 2. Build the game
-- [ ] Intro screen, three meters, key actions
-- [ ] Win, lose and restart
-- [ ] Joke text stored separately, in English
+- [x] Intro screen, three meters, key actions
+- [x] Win, lose and restart
+- [x] Joke text stored separately, in English
 - **Done when:** checks 5 to 10 pass.
 
 ### Step 3. Add sound and vibration
-- [ ] Key beeps and original ringtone, generated in the browser (no audio files)
-- [ ] Incoming-call event, mute key
-- [ ] Phone shake and device vibration
+- [x] Key beeps and original ringtone, generated in the browser (no audio files)
+- [x] Incoming-call event, mute key
+- [x] Phone shake and device vibration
 - **Done when:** checks 12 to 16 pass.
 
 ### Step 4. Add the Snake easter egg
-- [ ] 7-2-2-7 code, controls, exit
+- [x] 7-2-2-7 code, controls, exit
 - **Done when:** checks 17 to 19 pass.
 
 ### Step 5. Tune and self-test
-- [ ] Tune the numbers so a round lasts 3 to 5 minutes
-- [ ] Run through the checklist in a desktop and a phone-sized browser
+- [x] Tune the numbers so a round lasts 3 to 5 minutes
+- [x] Run through the checklist in a desktop and a phone-sized browser
 - **Done when:** check 11 passes and no known bugs remain. Real-phone behavior still needs your test.
 
 ### Step 6. Publish and test
